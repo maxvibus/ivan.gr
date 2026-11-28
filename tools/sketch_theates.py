@@ -8,9 +8,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pen import Pen, OCHRE
 
 ALT = ('Ένα θέατρο ανάποδα. Πάνω στη σκηνή, κάτω από την αψίδα και τις μαζεμένες αυλαίες, '
-       'κάθονται σε κερκίδες οι θεατές. Μπροστά τους, στη μέση της σκηνής, ένα μνήμα με σταυρό και καντήλι· '
-       'από τη μια πλευρά περιμένουν ένας ένας σε ουρά, με το χαρτί στο χέρι, κι από την άλλη '
-       'κάποιος διαβάζει τον λόγο του. Στην άδεια, σκοτεινή πλατεία κάθεται μόνος ο ηθοποιός, '
+       'στέκεται ένα μπουλούκι κόσμου, όλοι σε προφίλ, στραμμένοι προς έναν τάφο με σταυρό και καντήλι. '
+       'Μπροστά στον τάφο ένας διαβάζει φωναχτά από ένα χαρτί· πίσω του περιμένουν στην ουρά άλλοι, '
+       'ο καθένας με το δικό του χαρτί. Στην άδεια, σκοτεινή πλατεία κάθεται μόνος ο ηθοποιός, '
        'με την πλάτη προς εμάς, και τους κοιτάζει.')
 
 BG = 'var(--bg,#FBF8F2)'
@@ -113,77 +113,99 @@ def spectator(p, x, y, s=1.0, turn=0, kind=0):
         p.line([(hx + r * .45, yy), (hx + r * .78, yy + 2 * s)], w=.45, op=.45, a=.05)
 
 
-def tomb(p, x, base):
-    """Μαρμάρινο μνήμα: πλάκα, όρθια στήλη με σταυρό, καντήλι που φέγγει."""
-    slab = [(x - 70, base), (x - 64, base - 16), (x + 64, base - 16), (x + 70, base)]
-    hide(p, slab + [(x + 70, base + 2), (x - 70, base + 2)])
-    p.line(slab, w=1.8, a=.3)
-    p.line(p.seg(x - 64, base - 16, x + 64, base - 16, 8), w=1.2, op=.8, a=.2)
-    for i in range(12):
-        xx = x + 22 + i * 4
-        p.line([(xx, base - 14), (xx + 4, base - 1)], w=.5, op=.5, a=.1)
-    st = [(x - 26, base - 16), (x - 26, base - 70), (x - 18, base - 80), (x + 18, base - 80), (x + 26, base - 70), (x + 26, base - 16)]
-    hide(p, st)
-    p.line(st, w=1.8, a=.25)
-    for i in range(14):                               # σκιά στη δεξιά πλευρά της στήλης
-        yy = base - 74 + i * 4.2
-        p.line([(x + 12, yy), (x + 24, yy + 4)], w=.5, op=.55, a=.08)
-    p.line(p.seg(x, base - 98, x, base - 80, 3), w=2, a=.15)          # σταυρός
-    p.line(p.seg(x - 9, base - 91, x + 9, base - 91, 3), w=2, a=.15)
-    p.line([(x - 14, base - 60), (x + 6, base - 60)], w=.7, op=.6, a=.1)   # αχνές γραμμές επιγραφής
-    p.line([(x - 14, base - 52), (x + 10, base - 52)], w=.7, op=.6, a=.1)
-    p.line([(x - 10, base - 44), (x + 4, base - 44)], w=.7, op=.5, a=.1)
-    p.group('sk-glow')                                # καντήλι
-    p.line(p.arc(x - 46, base - 24, 5, 7, 0, 2 * math.pi, 10), w=1.2, col=OCHRE, a=.1)
-    p.line([(x - 46, base - 32), (x - 44, base - 38), (x - 46, base - 43)], w=.9, op=.7, col=OCHRE, a=.1)
-    p.end()
-
-
-def standing(p, x, y, turn, s=1.0):
-    """Όρθια μορφή, από μπροστά ή λίγο στραμμένη, με παλτό και σκιά χαρακτικού. Επιστρέφει το ύψος των χεριών."""
-    r = 10.5 * s
-    coat = [(x - 15 * s, y + 66 * s), (x - 18 * s, y + 30 * s), (x - 15 * s, y + 15 * s), (x - 5 * s, y + 11 * s),
-            (x + 5 * s, y + 11 * s), (x + 15 * s, y + 15 * s), (x + 18 * s, y + 30 * s), (x + 15 * s, y + 66 * s)]
-    hide(p, coat + [(x, y + 68 * s)])
-    p.line(coat, w=1.5, a=.25)
-    for k in (-6, 6):                                 # πόδια
-        p.line([(x + k * s, y + 66 * s), (x + k * s, y + 78 * s), (x + (k + (3 if k > 0 else -3)) * s, y + 79 * s)], w=1.3, op=.9, a=.1)
-    for i in range(9):                                # σκιά στο παλτό
-        yy = y + (18 + i * 5.2) * s
-        p.line([(x + 6 * s, yy), (x + 16 * s, yy + 5 * s)], w=.5, op=.55, a=.08)
-    p.line([(x, y + 12 * s), (x - 1 * s, y + 64 * s)], w=.6, op=.5, a=.1)
-    hx = x + turn
-    head = [(hx + r * .86 * math.cos(t), y + r * math.sin(t)) for t in [i * 2 * math.pi / 18 for i in range(18)]]
+def profile(p, x, base, s=1.0, kind=0, arm='down'):
+    """Όρθια μορφή σε προφίλ, στραμμένη δεξιά, προς τον τάφο. Χαρακτικό: σκιά στην πλάτη, μαλλιά με καμπύλες.
+    arm: 'down' τα χέρια κάτω, 'paper' κρατά το χαρτί του στο στήθος, 'read' το κρατά ψηλά και διαβάζει."""
+    H = 112 * s
+    top = base - H
+    r = 10 * s
+    hx, hy = x + 2 * s, top + r
+    # παλτό: μπροστινή και πίσω γραμμή
+    front = [(x + 4 * s, top + 22 * s), (x + 9 * s, top + 34 * s), (x + 10 * s, top + 56 * s), (x + 12 * s, top + 84 * s)]
+    back = [(x - 8 * s, top + 21 * s), (x - 12 * s, top + 34 * s), (x - 12 * s, top + 60 * s), (x - 13 * s, top + 84 * s)]
+    body = back[::-1] + [(x - 4 * s, top + 19 * s)] + front
+    hide(p, body + [(x, top + 86 * s)])
+    p.line(front, w=1.5, a=.15)
+    p.line(back, w=1.5, a=.15)
+    p.line([(x - 13 * s, top + 84 * s), (x + 12 * s, top + 84 * s)], w=1.2, op=.8, a=.1)
+    for i in range(12):                               # σκιά στην πλάτη
+        yy = top + (26 + i * 4.8) * s
+        p.line([(x - 11 * s, yy), (x - 3 * s, yy + 4 * s)], w=.5, op=.6, a=.05)
+    # πόδια και παπούτσια προς τα δεξιά
+    for dx in (-4, 3):
+        p.line([(x + dx * s, top + 84 * s), (x + dx * s, base - 3 * s), (x + (dx + 8) * s, base - 1 * s)], w=1.3, op=.95, a=.08)
+    # κεφάλι σε προφίλ: σβέρκος, μέτωπο, μύτη, πηγούνι
+    head = [(hx - r * .9, hy + 2 * s), (hx - r * .95, hy - 4 * s), (hx - r * .6, hy - r * .95), (hx, hy - r * 1.05),
+            (hx + r * .7, hy - r * .8), (hx + r * .95, hy - 3 * s), (hx + r * 1.25, hy + 2 * s), (hx + r * .95, hy + 4 * s),
+            (hx + r * 1.0, hy + 6 * s), (hx + r * .8, hy + 9 * s), (hx + r * .2, hy + r * 1.05), (hx - r * .4, hy + r * .9)]
     hide(p, head)
-    p.line(head, w=1.4, closed=True, a=.15)
-    for k in range(5):
-        p.line(p.arc(hx, y - 1.5 * s + k * .6 * s, r * (.9 - k * .05), r * (1.02 - k * .16), math.pi * 1.04, math.pi * 1.96, 10), w=.65, op=.8, a=.08)
-    p.line([(hx + .5 * s + turn * .3, y), (hx + 1.6 * s + turn * .3, y + 4 * s), (hx + turn * .3, y + 4.6 * s)], w=.6, op=.6, a=.05)
-    return y + 30 * s
+    p.line(head, w=1.4, closed=True, a=.05)
+    p.line([(hx + r * .45, hy - 1.5 * s), (hx + r * .7, hy - 1.5 * s)], w=.8, op=.85, a=.02)    # μάτι
+    p.line(p.arc(hx - r * .15, hy + 1 * s, 2.4 * s, 3.4 * s, math.pi * .5, math.pi * 1.5, 6), w=.8, op=.7, a=.02)  # αυτί
+    if kind in (0, 1):                                # μαλλιά: καμπύλες στο πίσω και πάνω μέρος
+        for k in range(5):
+            p.line(p.arc(hx - 1 * s, hy - 1 * s + k * .5 * s, r * (.95 - k * .08), r * (1.05 - k * .1), math.pi * .75, math.pi * 1.6, 10),
+                   w=.6, op=.8, a=.04)
+        if kind == 1:                                 # κότσος
+            p.line(p.arc(hx - r * 1.05, hy - r * .4, r * .32, r * .3, 0, 2 * math.pi, 10), w=1, op=.85, a=.04)
+    else:                                             # φαλάκρα, λίγα μαλλιά στον σβέρκο
+        for k in range(4):
+            yy = hy + (k - 1) * 2.2 * s
+            p.line([(hx - r * .92, yy), (hx - r * .6, yy + 1)], w=.6, op=.75, a=.03)
+    p.line([(hx - 3 * s, hy + r * .95), (hx - 3 * s, top + 20 * s)], w=.9, op=.8, a=.04)          # σβέρκος
+    p.line([(hx + 3 * s, hy + r * 1.0), (x + 4 * s, top + 21 * s)], w=.9, op=.8, a=.04)           # λαιμός
+    # χέρι
+    sx, sy = x - 1 * s, top + 24 * s
+    if arm == 'down':
+        p.line([(sx, sy), (x + 2 * s, top + 46 * s), (x + 4 * s, top + 64 * s)], w=1.2, op=.85, a=.08)
+    else:
+        if arm == 'paper':
+            ex, ey, hx2, hy2 = x + 4 * s, top + 46 * s, x + 16 * s, top + 42 * s
+            pw, ph, px, py = 12 * s, 17 * s, x + 15 * s, top + 33 * s
+        else:
+            ex, ey, hx2, hy2 = x + 8 * s, top + 40 * s, x + 24 * s, top + 26 * s
+            pw, ph, px, py = 20 * s, 30 * s, x + 22 * s, top + 8 * s
+        p.line([(sx, sy), (ex, ey), (hx2, hy2)], w=1.2, op=.9, a=.06)
+        pts = [(px, py), (px + 6 * s, py - 2 * s), (px + 6 * s, py + ph - 2 * s), (px, py + ph)]
+        if arm == 'read':                             # φύλλο ανοιχτό, γερμένο προς τον τάφο
+            pts = [(px, py), (px + pw * .75, py - 4 * s), (px + pw * .75, py + ph - 4 * s), (px, py + ph)]
+        d = 'M' + ' L'.join(f'{a:.1f} {b:.1f}' for a, b in pts) + ' Z'
+        p.out.append(f'<path d="{d}" stroke="currentColor" stroke-width="1.2" stroke-linejoin="miter" style="fill:{BG}"/>')
+        if arm == 'paper':                            # διπλωμένο χαρτί: μια πτυχή στη μέση
+            p.line([(px + 1.5 * s, py + ph * .5 - .5 * s), (px + 2.5 * s, py + ph * .5 - 1 * s)], w=.5, op=.7, a=.01)
+        if arm == 'read':
+            for i in range(4):
+                yy = py + 4 * s + i * 4.5 * s
+                p.line([(px + 2 * s, yy), (px + pw * .68, yy - 3.5 * s)], w=.5, op=.7, a=.02)
+            # το στόμα ανοιχτό, και δυο γραμμούλες φωνής προς τον τάφο
+            p.line([(hx + r * .85, hy + 6.5 * s), (hx + r * 1.05, hy + 7 * s)], w=.8, op=.9, a=.02)
+            for k in range(2):
+                p.line(p.arc(px + pw * .75 + 6 * s + k * 7 * s, hy + 4 * s, 4 * s + k * 3 * s, 7 * s + k * 4 * s,
+                             -math.pi * .35, math.pi * .35, 6), w=.8, op=.55, a=.05)
 
 
-def paper(p, x, y, w=14, h=18, ang=0):
-    pts = [(x, y), (x + w, y - ang), (x + w, y + h - ang), (x, y + h)]
-    hide(p, pts)
-    p.line(pts + [pts[0]], w=1, op=.9, a=.1)
-    for i in range(3):
-        p.line([(x + 3, y + 5 + i * 4), (x + w - 3, y + 5 + i * 4 - ang)], w=.5, op=.6, a=.05)
-
-
-def queuer(p, x, y, s=1.0):
-    """Ένας θεατής στην ουρά, στραμμένος προς το μνήμα, κρατά διπλωμένο το χαρτί του."""
-    hy = standing(p, x, y, turn=3, s=s)
-    p.line([(x + 14 * s, y + 18 * s), (x + 17 * s, y + 28 * s), (x + 12 * s, hy + 4)], w=1.1, op=.85, a=.1)
-    paper(p, x + 1 * s, hy - 8, w=15 * s, h=19 * s, ang=3)
-
-
-def speaker(p, x, y):
-    """Αυτός που είναι η σειρά του: δίπλα στο μνήμα, ξεδιπλώνει το χαρτί και διαβάζει."""
-    hy = standing(p, x, y, turn=-2, s=1.04)
-    p.line([(x - 15, y + 18), (x - 20, y + 28), (x - 14, hy + 2)], w=1.1, op=.85, a=.1)
-    p.line([(x + 15, y + 18), (x + 20, y + 28), (x + 14, hy + 2)], w=1.1, op=.85, a=.1)
-    paper(p, x - 18, hy - 10, w=36, h=24, ang=0)
-    p.line([(x - 3, y + 6), (x + 3, y + 6)], w=.8, op=.8, a=.05)     # ανοιχτό στόμα
+def tomb(p, x, base):
+    """Ο τάφος: πλάκα στο πάτωμα, όρθια μαρμάρινη στήλη με σταυρό, καντήλι που φέγγει."""
+    slab = [(x - 58, base), (x - 52, base - 14), (x + 52, base - 14), (x + 58, base)]
+    hide(p, slab + [(x + 58, base + 2), (x - 58, base + 2)])
+    p.line(slab, w=1.8, a=.3)
+    for i in range(14):
+        xx = x + 8 + i * 3.4
+        p.line([(xx, base - 12), (xx + 4, base - 1)], w=.5, op=.5, a=.1)
+    st = [(x - 24, base - 14), (x - 24, base - 92), (x - 16, base - 102), (x + 16, base - 102), (x + 24, base - 92), (x + 24, base - 14)]
+    hide(p, st)
+    p.line(st, w=1.9, a=.25)
+    for i in range(20):                               # σκιά στη δεξιά πλευρά της στήλης
+        yy = base - 96 + i * 4.1
+        p.line([(x + 10, yy), (x + 22, yy + 4)], w=.5, op=.6, a=.06)
+    p.line(p.seg(x, base - 124, x, base - 102, 3), w=2.2, a=.12)          # σταυρός
+    p.line(p.seg(x - 10, base - 116, x + 10, base - 116, 3), w=2.2, a=.12)
+    for k, (w0, y0) in enumerate(((22, 78), (26, 70), (18, 62))):           # αχνή επιγραφή
+        p.line([(x - 15, base - y0), (x - 15 + w0, base - y0)], w=.7, op=.55, a=.1)
+    p.group('sk-glow')                                # καντήλι μπροστά στη στήλη
+    p.line(p.arc(x + 38, base - 22, 5, 7, 0, 2 * math.pi, 10), w=1.2, col=OCHRE, a=.1)
+    p.line([(x + 38, base - 30), (x + 40, base - 36), (x + 38, base - 41)], w=.9, op=.7, col=OCHRE, a=.1)
+    p.end()
 
 
 def draw(p):
@@ -238,42 +260,28 @@ def draw(p):
     for x in range(312, 900, 22):
         p.line(p.seg(x, 152, x, 298, 6), w=.6, op=.16, a=.4)
 
-    # --- κερκίδες πάνω στη σκηνή --------------------------------------------------------
-    tiers = [(206, 330, 870, 1.0), (250, 318, 884, 1.1), (296, 304, 898, 1.2)]
-    for ty, x0, x1, s in tiers:                       # πάγκοι
-        yb = ty + 52 * s
-        hide(p, [(x0 - 26, yb - 6), (x1 + 26, yb - 6), (x1 + 26, yb + 8), (x0 - 26, yb + 8)])
-        p.line(p.seg(x0 - 26, yb - 4, x1 + 26, yb - 4, 14), w=1.4, op=.85, a=.4)
-        p.line(p.seg(x0 - 26, yb + 6, x1 + 26, yb + 6, 14), w=.8, op=.55, a=.4)
-        for i in range(int((x1 - x0) / 9)):
-            xx = x0 - 22 + i * 9
-            p.line([(xx, yb - 2), (xx + 5, yb + 5)], w=.45, op=.45, a=.1)
+    # --- πάνω στη σκηνή: μπουλούκι κόσμου, όλοι σε προφίλ, στραμμένοι προς τον τάφο ---------
     import random
     rr = random.Random(28)
-    for ti, (ty, x0, x1, s) in enumerate(tiers):
-        n = int((x1 - x0) / (58 * s))
-        off = (ti % 2) * .5
-        for i in range(n + 1):
-            f = (i + off) / (n + off)
-            if f > 1: continue
-            x = x0 + (x1 - x0) * f + rr.uniform(-5, 5)
-            if ti == 2 and abs(x - 600) < 46:
-                continue                               # πίσω από τον σταυρό του μνήματος
-            turn = max(-2.5, min(2.5, (600 - x) / 110))
-            spectator(p, x, ty + rr.uniform(-2, 2), s * rr.uniform(.94, 1.06), turn=turn, kind=rr.choice((0, 0, 1, 2)))
-
-    # --- το μνήμα στη μέση της σκηνής, και ένας ένας οι θεατές σε ουρά με το χαρτί τους ---
-    p.out.append('<g transform="translate(600 430) scale(1.3) translate(-600 -430)">')
-    tomb(p, 600, 430)
+    floor = 428
+    p.out.append('<g transform="translate(600 428) scale(1.45) translate(-600 -428)">')
+    # πίσω σειρές του πλήθους: πιο ψηλά στη σκηνή, μικρότερες, πιο αχνές
+    for dy, sc, x0, x1, n, op in ((-34, .8, 352, 640, 12, .75), (-18, .9, 350, 620, 10, .88)):
+        xs = sorted(x0 + (x1 - x0) * rr.random() for _ in range(n))
+        for x in xs:
+            p.out.append(f'<g transform="translate({x:.0f} {floor + dy}) scale({sc}) translate({-x:.0f} {-floor})" opacity="{op}">')
+            profile(p, x, floor, s=rr.uniform(.94, 1.06), kind=rr.choice((0, 0, 1, 2)), arm='down')
+            p.out.append('</g>')
+    # μπροστινή σειρά του πλήθους, πυκνή, σαν μπουλούκι
+    for x in (352, 378, 406, 432, 460, 486, 514, 540):
+        profile(p, x + rr.uniform(-5, 5), floor + rr.uniform(-1, 1), s=rr.uniform(.96, 1.05), kind=rr.choice((0, 1, 2)), arm='down')
+    # η ουρά πίσω από αυτόν που διαβάζει, ο καθένας με το χαρτί του
+    for i, x in enumerate((580, 620, 660)):
+        profile(p, x, floor, s=1.02, kind=(1, 0, 2)[i], arm='paper')
+    # ο τάφος και αυτός που διαβάζει μπροστά του
+    tomb(p, 788, floor)
+    profile(p, 712, floor, s=1.08, kind=0, arm='read')
     p.out.append('</g>')
-    S2 = 1.38
-    p.out.append(f'<g transform="translate(728 428) scale({S2}) translate(-728 -428)">')
-    speaker(p, 728, 428 - 79 * 1.04)
-    p.out.append('</g>')
-    for i, x in enumerate((290, 342, 394, 446)):
-        p.out.append(f'<g transform="translate({x} 428) scale({S2}) translate({-x} -428)">')
-        queuer(p, x, 428 - 79 - (i % 2) * 1.5)
-        p.out.append('</g>')
 
     # --- αυλαίες, μαζεμένες στα πλάγια, με πτυχές σαν χαρακτικό --------------------------
     hatch(p, 'curtL', (196, 150, 300, 420), 84, 5.5, w=.7, op=.6)
