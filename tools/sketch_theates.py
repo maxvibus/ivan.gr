@@ -111,6 +111,79 @@ def spectator(p, x, y, s=1.0, turn=0, kind=0):
         p.line([(hx + r * .45, yy), (hx + r * .78, yy + 2 * s)], w=.45, op=.45, a=.05)
 
 
+def tomb(p, x, base):
+    """Μαρμάρινο μνήμα: πλάκα, όρθια στήλη με σταυρό, καντήλι που φέγγει."""
+    slab = [(x - 70, base), (x - 64, base - 16), (x + 64, base - 16), (x + 70, base)]
+    hide(p, slab + [(x + 70, base + 2), (x - 70, base + 2)])
+    p.line(slab, w=1.8, a=.3)
+    p.line(p.seg(x - 64, base - 16, x + 64, base - 16, 8), w=1.2, op=.8, a=.2)
+    for i in range(12):
+        xx = x + 22 + i * 4
+        p.line([(xx, base - 14), (xx + 4, base - 1)], w=.5, op=.5, a=.1)
+    st = [(x - 26, base - 16), (x - 26, base - 70), (x - 18, base - 80), (x + 18, base - 80), (x + 26, base - 70), (x + 26, base - 16)]
+    hide(p, st)
+    p.line(st, w=1.8, a=.25)
+    for i in range(14):                               # σκιά στη δεξιά πλευρά της στήλης
+        yy = base - 74 + i * 4.2
+        p.line([(x + 12, yy), (x + 24, yy + 4)], w=.5, op=.55, a=.08)
+    p.line(p.seg(x, base - 98, x, base - 80, 3), w=2, a=.15)          # σταυρός
+    p.line(p.seg(x - 9, base - 91, x + 9, base - 91, 3), w=2, a=.15)
+    p.line([(x - 14, base - 60), (x + 6, base - 60)], w=.7, op=.6, a=.1)   # αχνές γραμμές επιγραφής
+    p.line([(x - 14, base - 52), (x + 10, base - 52)], w=.7, op=.6, a=.1)
+    p.line([(x - 10, base - 44), (x + 4, base - 44)], w=.7, op=.5, a=.1)
+    p.group('sk-glow')                                # καντήλι
+    p.line(p.arc(x - 46, base - 24, 5, 7, 0, 2 * math.pi, 10), w=1.2, col=OCHRE, a=.1)
+    p.line([(x - 46, base - 32), (x - 44, base - 38), (x - 46, base - 43)], w=.9, op=.7, col=OCHRE, a=.1)
+    p.end()
+
+
+def standing(p, x, y, turn, s=1.0):
+    """Όρθια μορφή, από μπροστά ή λίγο στραμμένη, με παλτό και σκιά χαρακτικού. Επιστρέφει το ύψος των χεριών."""
+    r = 10.5 * s
+    coat = [(x - 15 * s, y + 66 * s), (x - 18 * s, y + 30 * s), (x - 15 * s, y + 15 * s), (x - 5 * s, y + 11 * s),
+            (x + 5 * s, y + 11 * s), (x + 15 * s, y + 15 * s), (x + 18 * s, y + 30 * s), (x + 15 * s, y + 66 * s)]
+    hide(p, coat + [(x, y + 68 * s)])
+    p.line(coat, w=1.5, a=.25)
+    for k in (-6, 6):                                 # πόδια
+        p.line([(x + k * s, y + 66 * s), (x + k * s, y + 78 * s), (x + (k + (3 if k > 0 else -3)) * s, y + 79 * s)], w=1.3, op=.9, a=.1)
+    for i in range(9):                                # σκιά στο παλτό
+        yy = y + (18 + i * 5.2) * s
+        p.line([(x + 6 * s, yy), (x + 16 * s, yy + 5 * s)], w=.5, op=.55, a=.08)
+    p.line([(x, y + 12 * s), (x - 1 * s, y + 64 * s)], w=.6, op=.5, a=.1)
+    hx = x + turn
+    head = [(hx + r * .86 * math.cos(t), y + r * math.sin(t)) for t in [i * 2 * math.pi / 18 for i in range(18)]]
+    hide(p, head)
+    p.line(head, w=1.4, closed=True, a=.15)
+    for k in range(5):
+        p.line(p.arc(hx, y - 1.5 * s + k * .6 * s, r * (.9 - k * .05), r * (1.02 - k * .16), math.pi * 1.04, math.pi * 1.96, 10), w=.65, op=.8, a=.08)
+    p.line([(hx + .5 * s + turn * .3, y), (hx + 1.6 * s + turn * .3, y + 4 * s), (hx + turn * .3, y + 4.6 * s)], w=.6, op=.6, a=.05)
+    return y + 30 * s
+
+
+def paper(p, x, y, w=14, h=18, ang=0):
+    pts = [(x, y), (x + w, y - ang), (x + w, y + h - ang), (x, y + h)]
+    hide(p, pts)
+    p.line(pts + [pts[0]], w=1, op=.9, a=.1)
+    for i in range(3):
+        p.line([(x + 3, y + 5 + i * 4), (x + w - 3, y + 5 + i * 4 - ang)], w=.5, op=.6, a=.05)
+
+
+def queuer(p, x, y, s=1.0):
+    """Ένας θεατής στην ουρά, στραμμένος προς το μνήμα, κρατά διπλωμένο το χαρτί του."""
+    hy = standing(p, x, y, turn=3, s=s)
+    p.line([(x + 14 * s, y + 18 * s), (x + 17 * s, y + 28 * s), (x + 12 * s, hy + 4)], w=1.1, op=.85, a=.1)
+    paper(p, x + 1 * s, hy - 8, w=15 * s, h=19 * s, ang=3)
+
+
+def speaker(p, x, y):
+    """Αυτός που είναι η σειρά του: δίπλα στο μνήμα, ξεδιπλώνει το χαρτί και διαβάζει."""
+    hy = standing(p, x, y, turn=-2, s=1.04)
+    p.line([(x - 15, y + 18), (x - 20, y + 28), (x - 14, hy + 2)], w=1.1, op=.85, a=.1)
+    p.line([(x + 15, y + 18), (x + 20, y + 28), (x + 14, hy + 2)], w=1.1, op=.85, a=.1)
+    paper(p, x - 18, hy - 10, w=36, h=24, ang=0)
+    p.line([(x - 3, y + 6), (x + 3, y + 6)], w=.8, op=.8, a=.05)     # ανοιχτό στόμα
+
+
 def draw(p):
     W, H = p.W, p.H
     p.out.append('<defs>')
@@ -164,7 +237,7 @@ def draw(p):
         p.line(p.seg(x, 152, x, 298, 6), w=.6, op=.16, a=.4)
 
     # --- κερκίδες πάνω στη σκηνή --------------------------------------------------------
-    tiers = [(218, 330, 870, 1.0), (262, 318, 884, 1.1), (308, 304, 898, 1.2), (356, 292, 910, 1.3)]
+    tiers = [(206, 330, 870, 1.0), (250, 318, 884, 1.1), (296, 304, 898, 1.2)]
     for ty, x0, x1, s in tiers:                       # πάγκοι
         yb = ty + 52 * s
         hide(p, [(x0 - 26, yb - 6), (x1 + 26, yb - 6), (x1 + 26, yb + 8), (x0 - 26, yb + 8)])
@@ -182,8 +255,23 @@ def draw(p):
             f = (i + off) / (n + off)
             if f > 1: continue
             x = x0 + (x1 - x0) * f + rr.uniform(-5, 5)
+            if ti == 2 and abs(x - 600) < 46:
+                continue                               # πίσω από τον σταυρό του μνήματος
             turn = max(-2.5, min(2.5, (600 - x) / 110))
             spectator(p, x, ty + rr.uniform(-2, 2), s * rr.uniform(.94, 1.06), turn=turn, kind=rr.choice((0, 0, 1, 2)))
+
+    # --- το μνήμα στη μέση της σκηνής, και ένας ένας οι θεατές σε ουρά με το χαρτί τους ---
+    p.out.append('<g transform="translate(600 430) scale(1.3) translate(-600 -430)">')
+    tomb(p, 600, 430)
+    p.out.append('</g>')
+    S2 = 1.38
+    p.out.append(f'<g transform="translate(728 428) scale({S2}) translate(-728 -428)">')
+    speaker(p, 728, 428 - 79 * 1.04)
+    p.out.append('</g>')
+    for i, x in enumerate((290, 342, 394, 446)):
+        p.out.append(f'<g transform="translate({x} 428) scale({S2}) translate({-x} -428)">')
+        queuer(p, x, 428 - 79 - (i % 2) * 1.5)
+        p.out.append('</g>')
 
     # --- αυλαίες, μαζεμένες στα πλάγια, με πτυχές σαν χαρακτικό --------------------------
     hatch(p, 'curtL', (196, 150, 300, 420), 84, 5.5, w=.7, op=.6)
