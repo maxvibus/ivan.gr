@@ -369,36 +369,50 @@ def draw(p):
     p.line([(ax - 2 * S, ay - 12 * S), (ax, ay + 10 * S), (ax + 1 * S, ay + 40 * S)], w=.7, op=.45, a=.2)   # ραφή
     # γιακάς
     p.line([(ax - 12 * S, ay - 12 * S), (ax - 6 * S, ay - 4 * S), (ax, ay - 8 * S), (ax + 6 * S, ay - 4 * S), (ax + 12 * S, ay - 12 * S)], w=1.2, op=.8, a=.1)
-    # το κεφάλι γυρίζει πάνω από τον αριστερό ώμο και κοιτάζει εμάς, όσους κοιτάζουν την εικόνα
-    hx, hy, hr = ax - 7 * S, ay - 33 * S, 19 * S
-    # λαιμός στριμμένος
-    p.line([(hx - 9 * S, hy + 14 * S), (hx - 7 * S, ay - 10 * S)], w=1.3, op=.85, a=.1)
-    p.line([(hx + 9 * S, hy + 15 * S), (hx + 11 * S, ay - 11 * S)], w=1.3, op=.85, a=.1)
-    head = [(hx + hr * .86 * math.cos(t), hy + hr * (1.04 if math.sin(t) > 0 else 1) * math.sin(t)) for t in [i * 2 * math.pi / 24 for i in range(24)]]
+    # το κεφάλι γυρίζει πάνω από τον αριστερό ώμο: ο λαιμός στρίβει, κι εκείνος κοιτάζει εμάς
+    hx, hy, hr = ax - 23 * S, ay - 44 * S, 18 * S
+    # ο ώμος που σηκώνεται με τη στροφή
+    sh = [(ax - 50 * S, ay + 10 * S), (ax - 46 * S, ay - 6 * S), (ax - 34 * S, ay - 15 * S), (ax - 16 * S, ay - 18 * S), (ax - 2 * S, ay - 14 * S)]
+    hide(p, sh + [(ax, ay + 10 * S)])
+    p.line(sh, w=2.4, a=.2)
+    # λαιμός στριμμένος: δύο περιγράμματα και ο τένοντας που τεντώνεται διαγώνια
+    neck_l = [(hx - 8 * S, hy + 14 * S), (hx - 6 * S, ay - 20 * S), (ax - 30 * S, ay - 13 * S)]
+    neck_r = [(hx + 11 * S, hy + 11 * S), (ax - 2 * S, ay - 20 * S), (ax + 8 * S, ay - 11 * S)]
+    hide(p, neck_l + list(reversed(neck_r)))
+    p.line(neck_l, w=1.6, op=.95, a=.08)
+    p.line(neck_r, w=1.6, op=.95, a=.08)
+    p.line([(hx + 9 * S, hy + 8 * S), (hx + 6 * S, ay - 24 * S), (ax - 16 * S, ay - 12 * S)], w=1.2, op=.85, a=.05)   # τένοντας
+    for i in range(6):                               # σκιά στη μεριά του σβέρκου
+        t = i / 6
+        x0 = hx + 11 * S + (ax - 2 * S - hx - 11 * S) * t
+        y0 = hy + 11 * S + (ay - 20 * S - hy - 11 * S) * t
+        p.line([(x0, y0), (x0 - 6 * S, y0 + 2 * S)], w=.5, op=.6, a=.04)
+    # γιακάς, στριμμένος μαζί
+    p.line([(ax - 24 * S, ay - 10 * S), (ax - 14 * S, ay - 4 * S), (ax - 6 * S, ay - 9 * S), (ax + 2 * S, ay - 4 * S), (ax + 10 * S, ay - 11 * S)], w=1.2, op=.85, a=.08)
+    # κεφάλι σε τρία τέταρτα, το πρόσωπο προς εμάς
+    head = [(hx + hr * .86 * math.cos(t), hy + hr * (1.06 if math.sin(t) > 0 else 1) * math.sin(t)) for t in [i * 2 * math.pi / 24 for i in range(24)]]
     hide(p, head)
-    p.line(head, w=2.2, closed=True, a=.15)
-    # μαλλιά: πάνω και στο πίσω μέρος (δεξιά μας), το πρόσωπο στραμμένο λίγο αριστερά
+    p.line(head, w=2.2, closed=True, a=.12)
+    # μαλλιά στο πάνω και στο πίσω μέρος (δεξιά μας, προς τη σκηνή)
     for i in range(14):
         xx = hx - hr * .55 + i * hr * .1
         top = hy - hr * math.sqrt(max(0, 1 - ((xx - hx) / (hr * .86)) ** 2)) + 1.5
-        ln = hr * (.28 + (.75 * max(0, i - 7) / 6))
-        p.line([(xx, top), (xx + .8, top + ln)], w=.7 if i < 8 else .85, op=.65 if i < 8 else .85, a=.08)
-    p.line([(hx - hr * .62, hy - hr * .48), (hx - hr * .1, hy - hr * .66), (hx + hr * .5, hy - hr * .5)], w=.9, op=.7, a=.08)
-    # αυτί, στη μεριά του πίσω κεφαλιού
-    p.line(p.arc(hx + hr * .7, hy + 2 * S, 3 * S, 5.5 * S, -math.pi * .5, math.pi * .5, 6), w=1.1, op=.8, a=.05)
-    # φρύδια, το ένα λίγο σηκωμένο
-    p.line([(hx - 11 * S, hy - 5 * S), (hx - 5 * S, hy - 6.5 * S)], w=1.3, op=.9, a=.05)
-    p.line([(hx + 1 * S, hy - 7.5 * S), (hx + 7 * S, hy - 6 * S)], w=1.3, op=.9, a=.05)
-    # μάτια: κοιτάζουν ευθεία έξω από την εικόνα
-    p.dot(hx - 8 * S, hy - 1.5 * S, r=1.5 * S)
-    p.dot(hx + 3.5 * S, hy - 1.5 * S, r=1.5 * S)
-    # μύτη και στόμα: ένα ήσυχο, σχεδόν χαμόγελο
-    p.line([(hx - 2 * S, hy - 1 * S), (hx - 4 * S, hy + 6 * S), (hx - 1 * S, hy + 7 * S)], w=1.1, op=.85, a=.05)
-    p.line([(hx - 8 * S, hy + 11 * S), (hx - 3 * S, hy + 12.5 * S), (hx + 3 * S, hy + 11 * S)], w=1.2, op=.9, a=.05)
-    # σκιά στη μεριά του πίσω κεφαλιού, εκεί που δεν φτάνει το φως της ράμπας
-    for i in range(8):
-        yy = hy - 2 * S + i * 2.6 * S
-        p.line([(hx + 8 * S, yy), (hx + hr * .8, yy + 3 * S)], w=.5, op=.55, a=.05)
+        ln = hr * (.26 + .8 * max(0, i - 7) / 6)
+        p.line([(xx, top), (xx + .8, top + ln)], w=.7 if i < 8 else .9, op=.65 if i < 8 else .85, a=.08)
+    p.line(p.arc(hx + hr * .62, hy + 3 * S, 2.8 * S, 5 * S, -math.pi * .5, math.pi * .5, 6), w=1.1, op=.8, a=.04)   # αυτί
+    # φρύδια: το ένα σηκωμένο
+    p.line([(hx - 12 * S, hy - 4 * S), (hx - 6 * S, hy - 5.5 * S)], w=1.3, op=.95, a=.04)
+    p.line([(hx - 1 * S, hy - 8 * S), (hx + 3 * S, hy - 9 * S), (hx + 6 * S, hy - 7 * S)], w=1.3, op=.95, a=.04)
+    # μάτια στραμμένα έξω από την εικόνα, πάνω μας
+    for ex in (hx - 9 * S, hx + 2 * S):
+        p.line(p.arc(ex, hy - .5 * S, 3 * S, 1.8 * S, math.pi, 2 * math.pi, 6), w=.9, op=.85, a=.03)
+        p.dot(ex - .6 * S, hy + .2 * S, r=1.3 * S)
+    # μύτη και το στραβό μισοχαμόγελο
+    p.line([(hx - 3 * S, hy), (hx - 5.5 * S, hy + 6.5 * S), (hx - 2 * S, hy + 7.5 * S)], w=1.1, op=.85, a=.04)
+    p.line([(hx - 9 * S, hy + 11.5 * S), (hx - 3 * S, hy + 12.5 * S), (hx + 2 * S, hy + 10 * S)], w=1.2, op=.9, a=.04)
+    for i in range(7):                               # σκιά στο πίσω κεφάλι
+        yy = hy - 3 * S + i * 2.6 * S
+        p.line([(hx + 7 * S, yy), (hx + hr * .78, yy + 3 * S)], w=.5, op=.55, a=.04)
     # ράχη του δικού του καθίσματος, μπροστά μας, κρύβει το κάτω μέρος
     seat = [(ax - 56 * S, ay + 62 * S), (ax - 54 * S, ay + 42 * S), (ax, ay + 36 * S), (ax + 54 * S, ay + 42 * S), (ax + 56 * S, ay + 62 * S)]
     hide(p, seat)
@@ -406,10 +420,23 @@ def draw(p):
     for i in range(12):
         xx = ax - 50 * S + i * 9 * S
         p.line([(xx, ay + 44 * S), (xx - 3, ay + 60 * S)], w=.55, op=.55, a=.1)
+    # ο αριστερός βραχίονας περασμένος πάνω από τη ράχη του καθίσματος, όπως όταν γυρίζεις πίσω
+    sleeve = [(ax - 44 * S, ay + 4 * S), (ax - 49 * S, ay + 24 * S), (ax - 45 * S, ay + 35 * S), (ax - 16 * S, ay + 36 * S),
+              (ax - 16 * S, ay + 43 * S), (ax - 48 * S, ay + 44 * S), (ax - 56 * S, ay + 34 * S), (ax - 54 * S, ay + 10 * S)]
+    hide(p, sleeve)
+    p.line(sleeve, w=1.8, a=.12, closed=True)
+    for i in range(7):
+        xx = ax - 42 * S + i * 4 * S
+        p.line([(xx, ay + 39 * S), (xx - 2 * S, ay + 45 * S)], w=.55, op=.6, a=.04)
+    hand = [(ax - 15 * S, ay + 37 * S), (ax - 6 * S, ay + 38 * S), (ax - 3 * S, ay + 44 * S), (ax - 6 * S, ay + 52 * S),
+            (ax - 11 * S, ay + 53 * S), (ax - 14 * S, ay + 46 * S)]
+    hide(p, hand)
+    p.line(hand, w=1.5, a=.08, closed=True)
+    for k in range(3):
+        p.line([(ax - 11 * S + k * 2.6 * S, ay + 46 * S), (ax - 11 * S + k * 2.6 * S, ay + 51.5 * S)], w=.7, op=.7, a=.03)
     # λεπτό φως από τη ράμπα στο περίγραμμα του κεφαλιού και του αριστερού ώμου
     p.group('sk-glow')
-    p.line(p.arc(hx, hy, hr * .9, hr * 1.06, math.pi * 1.45, math.pi * 1.85, 8), w=1.2, op=.55, col=OCHRE, a=.1)
-    p.line([(ax - 44 * S, ay - 3 * S), (ax - 24 * S, ay - 13 * S), (ax - 10 * S, ay - 15 * S)], w=1.1, op=.45, col=OCHRE, a=.1)
+    p.line(p.arc(hx, hy, hr * .9, hr * 1.06, math.pi * 1.5, math.pi * 1.95, 8), w=1.2, op=.55, col=OCHRE, a=.1)
     p.end()
     return ALT
 
