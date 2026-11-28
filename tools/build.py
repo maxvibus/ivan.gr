@@ -200,7 +200,7 @@ def head(frm, lang, title, desc, canon_path, alts=None, extra='', img=None, ogty
 <meta name="description" content="{E(desc)}">
 <meta name="author" content="Ιβάν Δ. Αθανασόπουλος">
 <meta name="theme-color" content="#FBF8F2">
-<script>try{{var d=document.documentElement,t=localStorage.getItem('ivan-theme');if(t)d.dataset.theme=t;if(sessionStorage.getItem('from-ek')){{sessionStorage.removeItem('from-ek');d.classList.add('from-ek');}}}}catch(e){{}}</script>
+<script>try{{var d=document.documentElement,t=localStorage.getItem('ivan-theme');if(t!=='day')d.dataset.theme='night';if(sessionStorage.getItem('from-ek')){{sessionStorage.removeItem('from-ek');d.classList.add('from-ek');}}}}catch(e){{}}</script>
 <meta name="referrer" content="no-referrer">
 <link rel="canonical" href="{SITE}/{canon_path.replace('index.html','')}">
 {alt}<meta property="og:title" content="{E(title)}">

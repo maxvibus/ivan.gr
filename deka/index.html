@@ -7,7 +7,7 @@
 <meta name="description" content="Ένα παιχνίδι μετρήματος: ως το δέκα, χωρίς να πουν δύο τον ίδιο αριθμό μαζί.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FBF8F2">
-<script>try{var t=localStorage.getItem('ivan-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>try{var t=localStorage.getItem('ivan-theme');if(t!=='day')document.documentElement.dataset.theme='night';}catch(e){}</script>
 <meta property="og:title" content="Ως το δέκα · ivan.gr">
 <meta property="og:description" content="Ένα παιχνίδι μετρήματος: ως το δέκα, χωρίς να πουν δύο τον ίδιο αριθμό μαζί.">
 <meta property="og:url" content="https://www.ivan.gr/deka/">
@@ -269,7 +269,7 @@ if(code){ $('solo').hidden=true; $('host').hidden=true; $('join').hidden=false; 
 /* νύχτα / ημέρα, κοινή με τον ιστότοπο */
 $('theme').addEventListener('click',()=>{ const r=document.documentElement, n=r.dataset.theme!=='night';
   const flip=()=>{ if(n) r.dataset.theme='night'; else delete r.dataset.theme; };
-  try{ if(n) localStorage.setItem('ivan-theme','night'); else localStorage.removeItem('ivan-theme'); }catch(e){}
+  try{ if(n) localStorage.setItem('ivan-theme','night'); else localStorage.setItem('ivan-theme','day'); }catch(e){}
   const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!calm && document.startViewTransition){ r.classList.add('theming'); document.startViewTransition(flip).finished.finally(()=>r.classList.remove('theming')); } else flip(); });
 

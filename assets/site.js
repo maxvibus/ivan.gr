@@ -24,7 +24,7 @@
     btns.forEach(function(b){ b.addEventListener('click', function(){
       var n = root.dataset.theme !== 'night';
       function flip(){ if(n) root.dataset.theme = 'night'; else delete root.dataset.theme; sync(); }
-      try{ if(n) localStorage.setItem('ivan-theme','night'); else localStorage.removeItem('ivan-theme'); }catch(e){}
+      try{ if(n) localStorage.setItem('ivan-theme','night'); else localStorage.setItem('ivan-theme','day'); }catch(e){}
       /* η μέρα και η νύχτα περνούν η μία στην άλλη αργά, σαν σούρουπο */
       if(!reduce && document.startViewTransition){ root.classList.add('theming');
         var vt = document.startViewTransition(flip); vt.finished.then(function(){ root.classList.remove('theming'); }, function(){ root.classList.remove('theming'); }); }
