@@ -98,7 +98,7 @@ post = dict(
     slug='exesti',
     date='2026-11-30T18:45:00.000+02:00',
     title='Ἔξεστι',
-    og='og/sk/exesti.png',
+    og='og/sk/exesti.png?v=' + __import__('time').strftime('%Y%m%d%H%M'),
     html=fig() + body(EL),
     translations=dict(
         en=dict(slug='exesti-it-is-permitted', title='Exesti', html=fig() + body(EN)),
