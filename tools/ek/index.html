@@ -70,14 +70,15 @@ a:hover,a:focus-visible{border-color:var(--blue)}
 
 .cover{
   min-height:88vh;min-height:88svh;display:grid;place-items:center;
-  padding:max(3rem,env(safe-area-inset-top)) 1.25rem max(3rem,env(safe-area-inset-bottom));
+  /* κάτω χώρος για το βελάκι, ώστε να μην πέφτει ποτέ πάνω στο «Εκδίδεται» */
+  padding:max(3rem,env(safe-area-inset-top)) 1.25rem calc(max(1.4rem,env(safe-area-inset-bottom)) + 2.75rem + 1.6rem);
   text-align:center;position:relative;
 }
 .cover-inner{display:flex;flex-direction:column;align-items:center}
 .cover-book{display:grid;place-items:center;
   /* το εξώφυλλο στο φυσικό του μέγεθος, 11 × 14,5 εκ., με το «εκ» όπως είναι τυπωμένο (EB Garamond ExtraBold, ~32,8 στ.)·
-     σε στενότερη οθόνη μικραίνει αναλογικά, όλο μαζί */
-  width:min(11cm,78vw);aspect-ratio:11/14.5;border-radius:2px 6px 6px 2px;margin-bottom:1.6rem;container-type:inline-size;
+     σε στενότερη ή χαμηλότερη οθόνη μικραίνει αναλογικά, όλο μαζί, ώστε το βελάκι να φαίνεται στην πρώτη οθόνη */
+  width:min(11cm,78vw,calc((100svh - 17.5rem) * 11 / 14.5));min-width:9.5rem;aspect-ratio:11/14.5;border-radius:2px 6px 6px 2px;margin-bottom:1.6rem;container-type:inline-size;
   background:var(--ochre);position:relative;box-shadow:0 0 0 1px rgba(0,51,160,.16),0 1px 1px rgba(31,53,80,.10),0 10px 28px rgba(31,53,80,.10)}
 .cover-book::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .6s ease;
   box-shadow:0 0 0 1px rgba(237,200,155,.5),0 0 34px 6px rgba(237,200,155,.18)}
@@ -189,7 +190,6 @@ html,body{transition:background-color .6s ease}
 
     <dl class="facts">
       <dt>Έκδοση</dt><dd>Πρώτη έκδοση, Αθήνα 2027</dd>
-      <dt>Σελίδες</dt><dd>491</dd>
       <dt>Σχήμα</dt><dd>11 × 14,5 εκ.</dd>
       <dt>Στοιχειοθεσία</dt><dd>EB Garamond</dd>
       <dt>Έντυπο</dt><dd>ISBN 978-618-00-7030-9</dd>
