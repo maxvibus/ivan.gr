@@ -1,4 +1,4 @@
-"""Σκίτσο για «Ἔξεστι» (30.11.2026), εκδοχή κ «η σκιά χωρίς κλειδί, ο χάρτης, η Αγία Σοφία, το γραφείο».
+"""Σκίτσο για «Ἔξεστι» (30.11.2026), εκδοχή κα «η σκιά χωρίς κλειδί, ο χάρτης, η Αγία Σοφία, το γραφείο».
 Ένας άνθρωπος, ικανοποιημένος, με τα μάτια κλειστά, κρατά απλωμένο στο πλάι ένα κλειδί σαν τρόπαιο. Ένα λυχνάρι
 στο πάτωμα ρίχνει τη σκιά του μεγάλη στον τοίχο, και η σκιά, στο χρώμα του φωτός, απλώνει το ίδιο χέρι άδειο: το κλειδί δεν είναι
 δικό της. Στον ίδιο τοίχο ένα παράθυρο προς την Αγία Σοφία, και μπροστά
@@ -102,16 +102,37 @@ def window(p):
     win = [(cx - w2, y1)] + arc + [(cx + w2, y1)]
     p.out.append(f'<defs><clipPath id="sk-exesti-win"><path d="{straight(win)}"/></clipPath></defs><g clip-path="url(#sk-exesti-win)">')
     fill(p, [(cx - w2, y0), (cx + w2, y0), (cx + w2, y1), (cx - w2, y1)])
-    hb, sc = y1 - 14, 2.6                                                          # ο ναός
+    # ο ναός σε νότια όψη, με τις αναλογίες του κτηρίου (σε μέτρα): πλάτος κυρίως σώματος ~100, τρούλος
+    # διαμέτρου ~31 με κορυφή στα ~56, βάση του τρούλου με σαράντα παράθυρα στα ~41, ημιθόλια ανατολικά και
+    # δυτικά ως τα ~41, κόγχες ως τα ~27, οι μεγάλες αντηρίδες στις γωνίες του κεντρικού τετραγώνου
+    hb, sc = y1 - 4, 1.62
     def hs(x, y):
-        return cx + x * sc, hb + y * sc
-    p.out.append(f'<path d="{straight([hs(*c) for c in SOFIA])}" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.2" stroke-opacity=".8" stroke-linejoin="round"/>')
-    for k in range(-10, 11, 4):                                                     # παράθυρα στη βάση του τρούλου
-        edge(p, [hs(k, -31), hs(k, -34)], w=.9, op=.6, close=False)
-    for k in range(-21, 22, 6):                                                     # παράθυρα στη βάση του ναού
-        edge(p, [hs(k, -3), hs(k, -9)], w=.8, op=.5, close=False)
-    edge(p, [hs(0, -41), hs(0, -50)], w=1.3, op=.8, close=False)
-    edge(p, [hs(-3.4, -46.5), hs(3.4, -46.5)], w=1.3, op=.8, close=False)
+        return cx + x * sc, hb - y * sc
+    def shape(pts, w=1.1, op=.8, f=.16):
+        p.out.append(f'<path d="{straight([hs(*c) for c in pts])}" fill="currentColor" fill-opacity="{f}" stroke="currentColor" stroke-width="{w}" stroke-opacity="{op}" stroke-linejoin="round"/>')
+    q = lambda cx_, cy_, rx, ry, a0, a1, n=8: [(cx_ + rx * math.cos(a0 + (a1 - a0) * k / n), cy_ + ry * math.sin(a0 + (a1 - a0) * k / n)) for k in range(n + 1)]
+    # κόγχες και ημιθόλια, πίσω από τον κεντρικό όγκο
+    for sx in (-1, 1):
+        shape([(sx * 31, 22)] + [(x, y) for x, y in q(sx * 31, 22, 9, 6, 0 if sx > 0 else math.pi, math.pi / 2 if sx > 0 else math.pi / 2)] + [(sx * 31, 28)][:0], f=.12)
+        shape([(sx * 15, 26)] + q(sx * 15, 26, 18, 15, 0 if sx > 0 else math.pi, math.pi / 2, 10) + [(sx * 15, 26)], f=.12)
+    # το κυρίως σώμα με τα κλίτη και τα υπερώα
+    shape([(-50, 0), (-50, 22), (50, 22), (50, 0)])
+    for k in range(-44, 45, 8):                                                     # παράθυρα του ισογείου και των υπερώων
+        p.out.append(f'<path d="M{hs(k, 4)[0]:.1f} {hs(k, 4)[1]:.1f} L{hs(k, 10)[0]:.1f} {hs(k, 10)[1]:.1f} M{hs(k, 13)[0]:.1f} {hs(k, 13)[1]:.1f} L{hs(k, 18)[0]:.1f} {hs(k, 18)[1]:.1f}" stroke="currentColor" stroke-width=".7" stroke-opacity=".55"/>')
+    # οι μεγάλες αντηρίδες και ανάμεσά τους το τύμπανο του μεγάλου τόξου, με τα παράθυρά του
+    for sx in (-1, 1):
+        shape([(sx * 15, 22), (sx * 15, 40), (sx * 23, 38), (sx * 23, 22)])
+    shape([(-15, 22), (-15, 34)] + q(0, 34, 15, 7, math.pi, 0, 10)[1:-1] + [(15, 34), (15, 22)], f=.1)
+    for k in range(-10, 11, 4):
+        edge(p, [hs(k, 26), hs(k, 32)], w=.7, op=.55, close=False)
+    # η βάση του τρούλου με τα σαράντα παράθυρα, και ο τρούλος
+    shape([(-16, 40), (-16, 44), (16, 44), (16, 40)])
+    for k in range(-14, 15, 2):
+        edge(p, [hs(k, 40.6), hs(k, 43.4)], w=.5, op=.6, close=False)
+    shape([(-16, 44)] + q(0, 44, 16, 11.5, math.pi, 0, 14)[1:-1] + [(16, 44)])
+    # ο σταυρός της βυζαντινής εποχής
+    edge(p, [hs(0, 55.5), hs(0, 61)], w=1.1, op=.8, close=False)
+    edge(p, [hs(-2, 59), hs(2, 59)], w=1.1, op=.8, close=False)
     for x in range(int(cx - w2) + 28, int(cx + w2), 28):                            # κάνναβος: τα τζάμια
         edge(p, [(x, y0), (x, y1)], w=.6, op=.28, close=False)
     for y in range(y1 - 28, y0, -28):
@@ -175,7 +196,7 @@ def desk(p):
 
 def lamp(p):
     """Λυχνάρι από πηλό στο πάτωμα: σώμα, λαβή, στόμιο, φλόγα."""
-    lx, ly = 92, FL - 12
+    lx, ly = 118, 706                          # μπροστά μας, στο κάτω χείλος της εικόνας, μισό έξω από αυτήν
     glow = f'<radialGradient id="sk-exesti-glow"><stop offset="0" stop-color="{OCHRE}" stop-opacity=".45"/><stop offset="1" stop-color="{OCHRE}" stop-opacity="0"/></radialGradient>'
     p.out.append(f'<defs>{glow}</defs><circle cx="{lx + 58}" cy="{ly - 22}" r="70" fill="url(#sk-exesti-glow)"/>')
     body = p.arc(lx, ly, 38, 13, 0, 2 * math.pi, 22)
