@@ -1,15 +1,15 @@
-"""Σκίτσο για «Ἔξεστι» (30.11.2026), εκδοχή ιζ «η σκιά χωρίς κλειδί, η Αγία Σοφία, το γραφείο».
+"""Σκίτσο για «Ἔξεστι» (30.11.2026), εκδοχή ιθ «η σκιά χωρίς κλειδί, ο χάρτης, η Αγία Σοφία, το γραφείο».
 Ένας άνθρωπος, ικανοποιημένος, με τα μάτια κλειστά, κρατά απλωμένο στο πλάι ένα κλειδί σαν τρόπαιο. Ένα λυχνάρι
 στο πάτωμα ρίχνει τη σκιά του μεγάλη στον τοίχο, και η σκιά απλώνει το ίδιο χέρι άδειο: το κλειδί δεν είναι
 δικό της. Στον ίδιο τοίχο ένα παράθυρο προς την Αγία Σοφία, και μπροστά
 ένα γραφείο με χειρόγραφο, βούλα από βουλοκέρι, μελανοδοχείο με φτερό, και μια άδεια καρέκλα.
 Ώχρα μόνο το κλειδί, η φλόγα, η βούλα και το βουλοκέρι. Καμία λέξη."""
-import os, sys, math
+import os, sys, math, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pen import Pen, OCHRE
 
 ALT = ('Ένας άνθρωπος στέκεται με τα μάτια κλειστά, ικανοποιημένος, και κρατά απλωμένο στο πλάι ένα κλειδί. '
-       'Ένα λυχνάρι στο πάτωμα ρίχνει τη σκιά του μεγάλη στον τοίχο· η σκιά απλώνει το ίδιο χέρι, αλλά χωρίς κλειδί. Στον τοίχο ένα παράθυρο προς την Αγία Σοφία, '
+       'Ένα λυχνάρι στο πάτωμα ρίχνει τη σκιά του μεγάλη στον τοίχο, που είναι ένας παγκόσμιος χάρτης· η σκιά απλώνει το ίδιο χέρι, αλλά χωρίς κλειδί. Στον τοίχο ένα παράθυρο προς την Αγία Σοφία, '
        'και μπροστά ένα γραφείο με ανοιχτό χειρόγραφο, βούλα από βουλοκέρι και φτερό για την υπογραφή, με μια άδεια καρέκλα.')
 
 BG = 'var(--bg,#FBF8F2)'
@@ -32,6 +32,17 @@ def straight(pts, close=True):
     return 'M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in pts) + (' Z' if close else '')
 
 
+def loop(pts):
+    """Κλειστή ομαλή καμπύλη χωρίς ουρά: ξεκινά από το μέσο της τελευταίας πλευράς."""
+    n = len(pts)
+    mid = lambda a, b: ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    x, y = mid(pts[-1], pts[0]); d = f'M{x:.1f} {y:.1f}'
+    for i in range(n):
+        q = pts[i]; mx, my = mid(q, pts[(i + 1) % n])
+        d += f' Q{q[0]:.1f} {q[1]:.1f} {mx:.1f} {my:.1f}'
+    return d + ' Z'
+
+
 def edge(p, pts, w=1.4, op=1, close=True):
     p.out.append(f'<path d="{straight(p.wob(pts, .5), close)}" fill="none" stroke="currentColor" stroke-width="{w}" opacity="{op}" stroke-linejoin="round"/>')
 
@@ -48,6 +59,7 @@ BIT = [(KX + 3, 350), (KX + 17, 350), (KX + 17, 356), (KX + 12, 356), (KX + 12, 
        (KX + 17, 368), (KX + 10, 368), (KX + 10, 374), (KX + 3, 374)]
 
 
+LAND110 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'land110.json'), encoding='utf-8'))
 LANDS = [
     [(-168, 66), (-140, 70), (-95, 72), (-75, 62), (-60, 50), (-80, 25), (-97, 18), (-105, 22), (-125, 40), (-125, 50), (-150, 60)],
     [(-55, 60), (-42, 60), (-20, 70), (-30, 82), (-60, 80)],
@@ -233,15 +245,30 @@ def key(p):
 
 def svg():
     p = Pen(seed=29)
-    # ο τοίχος: αρχιτεκτονική όψη, αχνή
-    for y in range(140, FL - 40, 52):
-        p.line(p.seg(40, y, 1160, y, 18), w=1, op=.16, a=.4)
-        off = 0 if (y // 52) % 2 else 90
-        for x in range(60 + off, 1160, 180):
-            p.line(p.seg(x, y, x, y + 52, 2), w=.8, op=.12, a=.3)
-    p.line(p.seg(40, FL - 40, 1160, FL - 40, 18), w=1.4, op=.4, a=.4)
-    for x in (16, 1180):
-        p.line(p.seg(x, 100, x, FL, 8), w=1.4, op=.35, a=.4)
+    # ο τοίχος είναι ένας παγκόσμιος χάρτης, σε όλο το φόντο
+    X0, X1, Y0, Y1 = 16, 1180, 100, FL
+    def m(lon, lat):
+        return X0 + (X1 - X0) * (lon + 180) / 360, Y0 + (Y1 - Y0) * (84 - lat) / 144
+    for lat in (60, 30, 0, -30):
+        p.line(p.seg(*m(-180, lat), *m(180, lat), 24), w=.8, op=.16, a=.3)
+    for lon in range(-150, 180, 30):
+        p.line(p.seg(*m(lon, 84), *m(lon, -60), 12), w=.8, op=.16, a=.3)
+    # οι ακτές από τα δεδομένα Natural Earth (1:110 εκ., κοινό κτήμα, μέσω world-atlas), σε ισορθογώνια προβολή
+    p.out.append(f'<defs><clipPath id="sk-exesti-map"><rect x="{X0}" y="{Y0}" width="{X1 - X0}" height="{Y1 - Y0}"/></clipPath></defs><g clip-path="url(#sk-exesti-map)">')
+    for ring in LAND110:
+        un, prev = [], None
+        for lon, lat in ring:                                   # ξεδιπλώνει τον αντιμεσημβρινό
+            if prev is not None:
+                while lon - prev > 180: lon -= 360
+                while lon - prev < -180: lon += 360
+            un.append((lon, lat)); prev = lon
+        for off in (0, -360, 360):
+            if max(x for x, _ in un) + off < -180 or min(x for x, _ in un) + off > 180: continue
+            p.out.append(f'<path d="{straight([m(x + off, y) for x, y in un])}" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1" stroke-opacity=".3" stroke-linejoin="round"/>')
+    p.out.append('</g>')
+    for x in (X0, X1):
+        p.line(p.seg(x, Y0, x, FL, 8), w=1.4, op=.35, a=.4)
+    p.line(p.seg(X0, Y0, X1, Y0, 24), w=1.4, op=.35, a=.4)
     window(p)
     silhouette(p)
     desk(p)
