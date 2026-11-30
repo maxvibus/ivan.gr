@@ -75,22 +75,29 @@ def door(p):
     # ό,τι φαίνεται από το άνοιγμα: φως, και ο κόσμος από την άλλη μεριά
     p.out.append(f'<defs><clipPath id="sk-exesti-gap"><rect x="{DR}" y="{DT}" width="{JR - DR}" height="{FL - DT}"/></clipPath></defs>')
     p.out.append('<g clip-path="url(#sk-exesti-gap)">')
-    fill(p, [(DR, FL), (DR, DT), (JR, DT), (JR, FL)], col=OCHRE, op=.18)
-    # η άλλη αίθουσα, σε προοπτική: ο πίσω τοίχος είναι μακριά, μέσα στο άνοιγμα
-    vx, vy, sc = (DR + JR) / 2, 430, .6
+    # η άλλη αίθουσα, σε προοπτική από το ύψος των ματιών μας: το σημείο φυγής είναι αριστερά από το άνοιγμα,
+    # γι' αυτό φαίνεται ο δεξής πλευρικός τοίχος και ο αριστερός κρύβεται πίσω από την κάσα
+    vx, vy, sc = 600, 372, .7
     def v(x, y):
         return vx + (x - vx) * sc, vy + (y - vy) * sc
     bl, bt = v(DR, DT); br, bb = v(JR, FL)
+    fill(p, [(DR, FL), (DR, DT), (JR, DT), (JR, FL)], col='currentColor', op=.05)   # η αίθουσα, στο μισοσκόταδο
+    # το φως του λυχναριού περνά από την πόρτα: φωτίζει τον δεξή τοίχο, τη μέση του δαπέδου και ένα κομμάτι
+    # του πίσω τοίχου, σε σχήμα πόρτας μετατοπισμένο δεξιά και ψηλά, όπως έρχεται χαμηλά από αριστερά
+    fill(p, [(JR, DT), (br, bt), (br, bb), (JR, FL)], col=OCHRE, op=.26)            # δεξής τοίχος
+    fill(p, [(DR + 40, FL), (JR, FL), (br, bb), (bl + 70, bb)], col=OCHRE, op=.16)  # δάπεδο
+    fill(p, [(bl + 70, bb), (br, bb), (br, bt + 30), (bl + 96, bt + 30)], col=OCHRE, op=.2)   # πίσω τοίχος
     for (x0, y0) in ((DR, DT), (JR, DT), (DR, FL), (JR, FL)):
         x1, y1 = v(x0, y0)
         edge(p, [(x0, y0), (x1, y1)], w=1, op=.45, close=False)
     edge(p, [(bl, bt), (br, bt), (br, bb), (bl, bb)], w=1.2, op=.55)
-    fill(p, [(DR, FL), (JR, FL), (br, bb), (bl, bb)], col=OCHRE, op=.14)          # το δάπεδο, φωτισμένο
     for k in (1, 2, 3):                                                             # σανίδες του δαπέδου
         t = k / 4
         edge(p, [(DR + (JR - DR) * t, FL), (bl + (br - bl) * t, bb)], w=.6, op=.3, close=False)
+    blv = max(bl, DR)                                                               # ό,τι φαίνεται από τον πίσω τοίχο
+    vx = (blv + br) / 2
     # στον πίσω τοίχο: μικρός παγκόσμιος χάρτης
-    mx0, my0, mw, mh = bl + 6, bt + 10, br - bl - 12, 52
+    mx0, my0, mw, mh = blv + 8, bt + 14, br - blv - 16, 52
     def m(lon, lat):
         return mx0 + (lon + 180) / 360 * mw, my0 + (84 - lat) / 144 * mh
     fill(p, [(mx0, my0), (mx0 + mw, my0), (mx0 + mw, my0 + mh), (mx0, my0 + mh)])
@@ -139,11 +146,11 @@ def door(p):
     for gy_ in (wy0 + 30,):
         edge(p, [(wx0, gy_), (wx1, gy_)], w=.6, op=.35, close=False)
     # μπροστά στον πίσω τοίχο: γραφείο με συρτάρια, χειρόγραφο ανοιχτό με βούλα από βουλοκέρι, μελανοδοχείο με φτερό
-    ty, tx0, tx1 = 546, DR + 40, JR - 40
+    ty, tx0, tx1 = bb - 24, blv + 6, br - 6
     fill(p, [(tx0, ty), (tx1, ty), (tx1, ty + 22), (tx0, ty + 22)])
     edge(p, [(tx0 - 3, ty), (tx1 + 3, ty), (tx1 + 3, ty + 3), (tx0 - 3, ty + 3)], w=1.1, op=.75)                        # πάγκος
     for lx_ in (tx0 + 2, tx1 - 2):
-        edge(p, [(lx_, ty + 3), (lx_, ty + 34)], w=1.3, op=.7, close=False)
+        edge(p, [(lx_, ty + 3), (lx_, bb + 2)], w=1.3, op=.7, close=False)
     for (d0, d1) in ((tx0 + 4, (tx0 + tx1) / 2 - 2), ((tx0 + tx1) / 2 + 2, tx1 - 4)):                                  # συρτάρια
         edge(p, [(d0, ty + 6), (d1, ty + 6), (d1, ty + 19), (d0, ty + 19)], w=.9, op=.65)
         p.dot((d0 + d1) / 2, ty + 12.5, r=1.4, op=.75)
@@ -170,8 +177,6 @@ def door(p):
     fill(p, leaf)
     edge(p, leaf, w=1.6, op=.6)
     edge(p, [(DL + 16, FL - 40), (DL + 16, DT + 18), (DR - 16, DT + 24), (DR - 16, FL - 44)], w=1, op=.3)
-    # η ακμή του φύλλου φωτίζεται από την άλλη μεριά
-    p.out.append(f'<path d="M{DR + 1:.1f} {DT + 9:.1f} L{DR + 1:.1f} {FL - 7:.1f}" stroke="{OCHRE}" stroke-width="2.4" opacity=".9"/>')
 
 
 def lock(p):
