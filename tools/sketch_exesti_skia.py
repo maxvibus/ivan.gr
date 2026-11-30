@@ -1,4 +1,4 @@
-"""Σκίτσο για «Ἔξεστι» (30.11.2026), εκδοχή κβ «η σκιά χωρίς κλειδί, ο χάρτης, η Αγία Σοφία, το γραφείο».
+"""Σκίτσο για «Ἔξεστι» (30.11.2026), εκδοχή κγ «η σκιά χωρίς κλειδί, ο χάρτης, η Αγία Σοφία, το γραφείο».
 Ένας άνθρωπος, ικανοποιημένος, με τα μάτια κλειστά, κρατά απλωμένο στο πλάι ένα κλειδί σαν τρόπαιο. Ένα λυχνάρι
 στο πάτωμα ρίχνει τη σκιά του μεγάλη στον τοίχο, και η σκιά, στο χρώμα του φωτός, απλώνει το ίδιο χέρι άδειο: το κλειδί δεν είναι
 δικό της. Στον ίδιο τοίχο ένα παράθυρο προς την Αγία Σοφία, και μπροστά
@@ -167,15 +167,19 @@ def desk(p):
     ix = F0 + 30
     p.line([(ix - 9, by), (ix - 7, by - 13), (ix + 7, by - 13), (ix + 9, by)], w=2, closed=True, a=.1)
     p.line([(ix - 4, by - 13), (ix - 4, by - 16), (ix + 4, by - 16), (ix + 4, by - 13)], w=1.6, a=.05)
-    vane = ([(ix + 9, by - 37), (ix + 22, by - 57), (ix + 38, by - 79), (ix + 44, by - 91), (ix + 40, by - 85)]
-            + [(ix + 30, by - 79), (ix + 18, by - 61), (ix + 10, by - 41)])
-    p.out.append(f'<path d="{loop(vane)}" style="fill:{BG}" stroke="currentColor" stroke-width="1.6"/>')
-    p.line([(ix, by - 14), (ix + 10, by - 39), (ix + 24, by - 65), (ix + 40, by - 85)], w=1.8, a=.1)
-    for k in range(5):
-        t = .25 + k * .14
-        x0 = ix + 10 + 30 * t; y0 = by - 39 - 46 * t
-        p.line([(x0, y0), (x0 + 9, y0 + 2)], w=.9, op=.7, a=.05)
-        p.line([(x0, y0), (x0 - 6, y0 - 4)], w=.9, op=.7, a=.05)
+    # το φτερό: στέλεχος από το μελανοδοχείο, και ο θύσανος σε σχήμα φύλλου, σε ώχρα, με τις ίνες του
+    import math as _m
+    ang = _m.radians(-58); ux, uy = _m.cos(ang), _m.sin(ang); nx, ny = -uy, ux
+    def P(t, w=0):
+        return ix + ux * t + nx * w, by - 14 + uy * t + ny * w
+    vane = [P(26)] + [P(26 + k * 8, 9 * _m.sin(_m.pi * k / 10) ** .8) for k in range(1, 10)] + [P(108)] + \
+           [P(26 + k * 8, -6 * _m.sin(_m.pi * k / 10) ** .8) for k in range(9, 0, -1)]
+    p.out.append(f'<path d="{loop(vane)}" fill="{OCHRE}" fill-opacity=".55" stroke="{OCHRE}" stroke-width="1.6"/>')
+    for k in range(3, 12):                                                            # ίνες
+        t = 26 + k * 7
+        p.line([P(t, 0), P(t - 5, 7 * _m.sin(_m.pi * (t - 26) / 82))], w=.8, col=OCHRE, a=.05)
+        p.line([P(t, 0), P(t - 4, -5 * _m.sin(_m.pi * (t - 26) / 82))], w=.8, col=OCHRE, a=.05)
+    p.line([P(0), P(40), P(104)], w=1.6, col='currentColor', a=.05)                    # στέλεχος
     # το χειρόγραφο, ανοιχτό πάνω σε ένα χαμηλό αναλόγιο, ώστε να φαίνεται πάνω από την πλάτη της καρέκλας
     m0 = F0 + 70
     edge(p, [(m0 + 12, by), (m0 + 22, by - 16), (m0 + 74, by - 16), (m0 + 84, by)], w=1.4, op=.8, close=False)   # αναλόγιο
@@ -185,11 +189,15 @@ def desk(p):
     for k in range(4):
         p.line([(m0 + 9, by - 26 + k * 3), (m0 + 42, by - 24.5 + k * 3)], w=.8, op=.7, a=.2)
         p.line([(m0 + 54, by - 24.5 + k * 3), (m0 + 88, by - 27 + k * 3)], w=.8, op=.7, a=.2)
-    # η βούλα από βουλοκέρι, κρεμασμένη από κορδέλα μπροστά από την ποδιά
-    p.line([(m0 + 92, by - 15), (m0 + 100, TY + 4), (m0 + 96, TY + 18)], w=2.2, col=OCHRE, a=.1)
-    p.dot(m0 + 97, TY + 27, r=9, col=OCHRE)
-    p.ring(m0 + 97, TY + 27, 4.5, w=1, n=12)
-    p.line([(F1 - 30, by - 4), (F1 + 6, by - 12)], w=5, col=OCHRE, a=.1)          # ραβδί βουλοκεριού
+    # μια διπλωμένη, σφραγισμένη επιστολή πάνω στο γραφείο, με τη βούλα από βουλοκέρι στη μέση της
+    lx0, ly0 = F1 - 52, by + 2
+    env = [(lx0, ly0), (lx0 + 48, ly0), (lx0 + 48 + 12, ly0 - 12), (lx0 + 12, ly0 - 12)]
+    fill(p, env); edge(p, env, w=1.4, op=.9)
+    edge(p, [(lx0, ly0), (lx0 + 30, ly0 - 7), (lx0 + 60, ly0 - 12)], w=.9, op=.6, close=False)
+    sx_, sy_ = lx0 + 30, ly0 - 6
+    wav = [(sx_ + (7 + .9 * (-1) ** k) * _m.cos(k * _m.pi / 8), sy_ + (5 + .7 * (-1) ** k) * _m.sin(k * _m.pi / 8)) for k in range(16)]
+    p.out.append(f'<path d="{loop(wav)}" fill="{OCHRE}" stroke="{OCHRE}" stroke-width=".8"/>')
+    p.out.append(f'<ellipse cx="{sx_:.1f}" cy="{sy_:.1f}" rx="3.6" ry="2.5" fill="none" stroke="currentColor" stroke-width=".8" opacity=".7"/>')
     # η καρέκλα μπροστά στο γραφείο, άδεια, με την πλάτη προς εμάς
     c0, c1, cs = 920, 992, 606
     cdx, cdy = 20, -14
