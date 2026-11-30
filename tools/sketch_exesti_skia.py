@@ -76,16 +76,29 @@ def door(p):
     p.out.append(f'<defs><clipPath id="sk-exesti-gap"><rect x="{DR}" y="{DT}" width="{JR - DR}" height="{FL - DT}"/></clipPath></defs>')
     p.out.append('<g clip-path="url(#sk-exesti-gap)">')
     fill(p, [(DR, FL), (DR, DT), (JR, DT), (JR, FL)], col=OCHRE, op=.18)
-    gx = DR + 10
-    # μικρός παγκόσμιος χάρτης στον τοίχο της άλλης αίθουσας
-    mx0, my0, mw, mh = gx, 206, JR - DR - 24, 84
+    # η άλλη αίθουσα, σε προοπτική: ο πίσω τοίχος είναι μακριά, μέσα στο άνοιγμα
+    vx, vy, sc = (DR + JR) / 2, 430, .6
+    def v(x, y):
+        return vx + (x - vx) * sc, vy + (y - vy) * sc
+    bl, bt = v(DR, DT); br, bb = v(JR, FL)
+    for (x0, y0) in ((DR, DT), (JR, DT), (DR, FL), (JR, FL)):
+        x1, y1 = v(x0, y0)
+        edge(p, [(x0, y0), (x1, y1)], w=1, op=.45, close=False)
+    edge(p, [(bl, bt), (br, bt), (br, bb), (bl, bb)], w=1.2, op=.55)
+    fill(p, [(DR, FL), (JR, FL), (br, bb), (bl, bb)], col=OCHRE, op=.14)          # το δάπεδο, φωτισμένο
+    for k in (1, 2, 3):                                                             # σανίδες του δαπέδου
+        t = k / 4
+        edge(p, [(DR + (JR - DR) * t, FL), (bl + (br - bl) * t, bb)], w=.6, op=.3, close=False)
+    # στον πίσω τοίχο: μικρός παγκόσμιος χάρτης
+    mx0, my0, mw, mh = bl + 6, bt + 10, br - bl - 12, 52
     def m(lon, lat):
         return mx0 + (lon + 180) / 360 * mw, my0 + (84 - lat) / 144 * mh
-    edge(p, [(mx0, my0), (mx0 + mw, my0), (mx0 + mw, my0 + mh), (mx0, my0 + mh)], w=1.3, op=.65)
+    fill(p, [(mx0, my0), (mx0 + mw, my0), (mx0 + mw, my0 + mh), (mx0, my0 + mh)])
+    edge(p, [(mx0, my0), (mx0 + mw, my0), (mx0 + mw, my0 + mh), (mx0, my0 + mh)], w=1.1, op=.65)
     for lat in (60, 30, 0, -30):
-        edge(p, [m(-180, lat), m(180, lat)], w=.6, op=.25, close=False)
+        edge(p, [m(-180, lat), m(180, lat)], w=.5, op=.25, close=False)
     for lon in range(-120, 180, 60):
-        edge(p, [m(lon, 84), m(lon, -60)], w=.6, op=.25, close=False)
+        edge(p, [m(lon, 84), m(lon, -60)], w=.5, op=.25, close=False)
     LANDS = [
         [(-168, 66), (-140, 70), (-95, 72), (-75, 62), (-60, 50), (-80, 25), (-97, 18), (-105, 22), (-125, 40), (-125, 50), (-150, 60)],
         [(-55, 60), (-42, 60), (-20, 70), (-30, 82), (-60, 80)],
@@ -97,32 +110,26 @@ def door(p):
     ]
     for land in LANDS:
         pts = [m(*q) for q in land]
-        p.out.append(f'<path d="{straight(pts)}" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1" stroke-opacity=".7" stroke-linejoin="round"/>')
-    # εκκλησία: τρούλος με σταυρό, τύμπανο με παράθυρα
-    cx, cb = (DR + JR) / 2, 470
-    edge(p, [(cx - 46, cb), (cx - 46, cb - 50), (cx - 26, cb - 50), (cx - 26, cb - 72), (cx + 26, cb - 72), (cx + 26, cb - 50), (cx + 46, cb - 50), (cx + 46, cb)], w=1.4, op=.7, close=False)
-    edge(p, [(cx - 52, cb - 50), (cx + 52, cb - 50)], w=1.4, op=.7, close=False)
-    p.line(p.arc(cx, cb - 72, 26, 24, math.pi, 2 * math.pi, 12), w=1.4, op=.7, a=.2)
-    p.line(p.seg(cx, cb - 96, cx, cb - 114, 2), w=1.4, op=.7, a=.1)
-    p.line(p.seg(cx - 7, cb - 108, cx + 7, cb - 108, 2), w=1.4, op=.7, a=.1)
-    for dx in (-14, 0, 14):
-        p.line(p.arc(cx + dx, cb - 60, 3, 5, math.pi, 2 * math.pi, 4) + [(cx + dx + 3, cb - 54), (cx + dx - 3, cb - 54)], w=1, op=.55, closed=True, a=.1)
-    edge(p, [(cx - 8, cb), (cx - 8, cb - 18), (cx, cb - 26), (cx + 8, cb - 18), (cx + 8, cb)], w=1.2, op=.6, close=False)
-    # τραπέζι με έγγραφα και βουλοκέρι
-    ty = 532
-    edge(p, [(gx - 12, ty), (JR + 20, ty)], w=1.6, op=.7, close=False)
-    edge(p, [(gx + 6, ty), (gx + 6, FL)], w=1.4, op=.6, close=False)
-    edge(p, [(gx + 100, ty), (gx + 100, FL)], w=1.4, op=.6, close=False)
-    # έγγραφο απλωμένο, που κρέμεται λίγο από την άκρη, με τη βούλα στην κορδέλα του
-    edge(p, [(gx + 4, ty - 2), (gx + 70, ty - 2), (gx + 70, ty + 24), (gx + 60, ty + 30), (gx + 50, ty + 24), (gx + 50, ty)], w=1.2, op=.75, close=False)
-    for k in range(3):
-        edge(p, [(gx + 56, ty + 6 + k * 5), (gx + 66, ty + 6 + k * 5)], w=.8, op=.5, close=False)
-    p.line([(gx + 60, ty + 30), (gx + 58, ty + 42), (gx + 62, ty + 50)], w=1.6, col=OCHRE, a=.1)   # κορδέλα
-    p.dot(gx + 62, ty + 56, r=7, col=OCHRE)                                                       # βούλα
-    # ρολό εγγράφου και ραβδί βουλοκεριού πάνω στο τραπέζι
-    edge(p, [(gx + 8, ty - 4), (gx + 44, ty - 4), (gx + 44, ty - 12), (gx + 8, ty - 12)], w=1.1, op=.7)
-    p.ring(gx + 8, ty - 8, 4, w=1.1, op=.7, n=10)
-    p.line([(gx + 76, ty - 4), (gx + 98, ty - 10)], w=3.6, col=OCHRE, a=.1)
+        p.out.append(f'<path d="{straight(pts)}" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width=".8" stroke-opacity=".7" stroke-linejoin="round"/>')
+    # στον πίσω τοίχο: τοξωτό παράθυρο, και έξω του μια εκκλησία με τρούλο και σταυρό
+    wx0, wx1, wy0, wy1 = vx - 26, vx + 26, my0 + mh + 16, my0 + mh + 96
+    win = [(wx0, wy1), (wx0, wy0 + 26)] + p.arc(vx, wy0 + 26, 26, 26, math.pi, 2 * math.pi, 10)[1:] + [(wx1, wy1)]
+    edge(p, win, w=1.2, op=.65)
+    cb = wy1 - 4
+    edge(p, [(vx - 18, cb), (vx - 18, cb - 18), (vx - 9, cb - 18), (vx - 9, cb - 26), (vx + 9, cb - 26), (vx + 9, cb - 18), (vx + 18, cb - 18), (vx + 18, cb)], w=1.1, op=.7, close=False)
+    p.line(p.arc(vx, cb - 26, 9, 9, math.pi, 2 * math.pi, 8), w=1.1, op=.7, a=.1)
+    edge(p, [(vx, cb - 35), (vx, cb - 44)], w=1.1, op=.7, close=False)
+    edge(p, [(vx - 4, cb - 41), (vx + 4, cb - 41)], w=1.1, op=.7, close=False)
+    # μπροστά στον πίσω τοίχο: τραπέζι με έγγραφο, κρεμαστή βούλα από βουλοκέρι και ραβδί βουλοκεριού
+    ty, tx0, tx1 = bb - 22, bl + 10, br - 10
+    edge(p, [(tx0, ty), (tx1, ty)], w=1.3, op=.7, close=False)
+    edge(p, [(tx0 + 4, ty), (tx0 + 4, bb + 6)], w=1.1, op=.6, close=False)
+    edge(p, [(tx1 - 4, ty), (tx1 - 4, bb + 6)], w=1.1, op=.6, close=False)
+    edge(p, [(tx0 + 40, ty - 1), (tx0 + 64, ty - 1), (tx0 + 64, ty + 14), (tx0 + 57, ty + 18), (tx0 + 50, ty + 14), (tx0 + 50, ty)], w=1, op=.75, close=False)
+    p.line([(tx0 + 57, ty + 18), (tx0 + 56, ty + 24), (tx0 + 58, ty + 28)], w=1.2, col=OCHRE, a=.05)
+    p.dot(tx0 + 58, ty + 32, r=4.5, col=OCHRE)
+    edge(p, [(tx0 + 8, ty - 2), (tx0 + 34, ty - 2), (tx0 + 34, ty - 8), (tx0 + 8, ty - 8)], w=.9, op=.7)
+    p.line([(tx0 + 70, ty - 3), (tx0 + 86, ty - 8)], w=2.6, col=OCHRE, a=.05)
     p.out.append('</g>')
     # το φως πέφτει στο πάτωμα μπροστά από το άνοιγμα
     fill(p, [(DR, FL), (JR, FL), (JR + 40, FL + 26), (DR + 20, FL + 26)], col=OCHRE, op=.12)
