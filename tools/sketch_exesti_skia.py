@@ -1,18 +1,15 @@
-"""Σκίτσο για «Ἔξεστι» (30.11.2026), εκδοχή ιε «η σκιά και η πόρτα».
-Ιδέα: ένας άνθρωπος, ικανοποιημένος, με τα μάτια κλειστά, κρατά απλωμένο στο πλάι ένα κλειδί, σαν τρόπαιο.
-Ένα λυχνάρι στο πάτωμα ρίχνει τη σκιά του στον τοίχο πίσω του. Εκεί η σκιά του κλειδιού έχει μπει στην
-κλειδαριά μιας πόρτας, και το άλλο φύλλο της δίφυλλης πόρτας έχει ανοίξει: πίσω του φεύγει σε βάθος μια αίθουσα,
-με χάρτη του κόσμου, παράθυρο προς την Αγία Σοφία και χειρόγραφο με βουλοκέρι. Το κλειδί είναι για την πόρτα και για όσους είναι πίσω της, όχι για εκείνον.
-Ώχρα μόνο το κλειδί, η φλόγα, το φως από την άλλη μεριά και η βούλα. Καμία λέξη."""
+"""Σκίτσο για «Ἔξεστι» (30.11.2026), εκδοχή ιστ «η σκιά, η Αγία Σοφία, το γραφείο».
+Ένας άνθρωπος, ικανοποιημένος, με τα μάτια κλειστά, κρατά απλωμένο στο πλάι ένα κλειδί σαν τρόπαιο. Ένα λυχνάρι
+στο πάτωμα ρίχνει τη σκιά του μεγάλη στον τοίχο. Στον ίδιο τοίχο ένα παράθυρο προς την Αγία Σοφία, και μπροστά
+ένα γραφείο με χειρόγραφο, βούλα από βουλοκέρι, μελανοδοχείο με φτερό, και μια άδεια καρέκλα.
+Ώχρα μόνο το κλειδί, η φλόγα, η βούλα και το βουλοκέρι. Καμία λέξη."""
 import os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pen import Pen, OCHRE
 
-ALT = ('Ένας άνθρωπος στέκεται σε ένα δωμάτιο με τα μάτια κλειστά, ικανοποιημένος, και κρατά απλωμένο στο πλάι '
-       'ένα κλειδί. Ένα λυχνάρι στο πάτωμα ρίχνει τη σκιά του στον τοίχο πίσω του, όπου υπάρχει μια δίφυλλη πόρτα. '
-       'Στη σκιά το κλειδί έχει μπει στην κλειδαριά, και το άλλο φύλλο έχει ανοίξει: πίσω του φεύγει σε βάθος μια μεγάλη '
-       'αίθουσα, με έναν χάρτη του κόσμου και ένα παράθυρο προς την Αγία Σοφία στον τοίχο, κι ένα γραφείο με χειρόγραφο '
-       'που έχει βούλα από βουλοκέρι.')
+ALT = ('Ένας άνθρωπος στέκεται με τα μάτια κλειστά, ικανοποιημένος, και κρατά απλωμένο στο πλάι ένα κλειδί. '
+       'Ένα λυχνάρι στο πάτωμα ρίχνει τη σκιά του μεγάλη στον τοίχο. Στον τοίχο ένα παράθυρο προς την Αγία Σοφία, '
+       'και μπροστά ένα γραφείο με ανοιχτό χειρόγραφο, βούλα από βουλοκέρι και φτερό για την υπογραφή, με μια άδεια καρέκλα.')
 
 BG = 'var(--bg,#FBF8F2)'
 FL = 612                                   # πάτωμα
@@ -80,124 +77,90 @@ def silhouette(p):
     p.out.append('</g></g>')
 
 
-def door(p):
-    """Δίφυλλη πόρτα: το αριστερό φύλλο κλειστό, με την κλειδαριά όπου πέφτει η σκιά του κλειδιού·
-    το δεξί φύλλο έχει ανοίξει προς τα μέσα, και πίσω του φαίνεται μια μεγάλη αίθουσα σε προοπτική,
-    που φεύγει διαγώνια προς τα βάθη χωρίς πίσω τοίχο."""
-    VX, VY = 600, 372                                   # σημείο φυγής, στο ύψος των ματιών μας
-    def d(x, y, s):                                     # σημείο του επιπέδου της πόρτας, σε βάθος s (1 = στο άνοιγμα)
-        return VX + (x - VX) * s, VY + (y - VY) * s
-    # πλαίσιο της πόρτας
-    edge(p, [(DL - 8, FL), (DL - 8, DT - 8), (JR + 8, DT - 8), (JR + 8, FL)], w=1.6, op=.55, close=False)
-    fill(p, [(DL, FL - 1), (DL, DT), (JR, DT), (JR, FL - 1)])
-    p.out.append(f'<defs><clipPath id="sk-exesti-gap"><rect x="{DR}" y="{DT}" width="{JR - DR}" height="{FL - DT}"/></clipPath>'
-                 '</defs>')
-    p.out.append('<g clip-path="url(#sk-exesti-gap)">')
-    fill(p, [(DR, FL), (DR, DT), (JR, DT), (JR, FL)], col='currentColor', op=.04)
-    # το φως του λυχναριού, που έρχεται χαμηλά από αριστερά, πέφτει στον δεξή τοίχο και στο δάπεδο
-    S0 = .18                                            # ως εκεί φτάνει το βλέμμα· πιο πέρα σβήνει
-    fill(p, [d(JR, DT, 1), d(JR, DT, S0), d(JR, FL, S0), d(JR, FL, 1)], col=OCHRE, op=.24)
-    fill(p, [d(DR + 30, FL, 1), d(JR, FL, 1), d(JR, FL, S0), d(DR + 30, FL, S0)], col=OCHRE, op=.14)
-    # ακμές της αίθουσας προς το βάθος· δάπεδο με πλάκες σε προοπτική
-    for (x0, y0) in ((JR, DT), (JR, FL), (DR, FL), (DR, DT)):
-        edge(p, [d(x0, y0, 1), d(x0, y0, S0)], w=1, op=.45, close=False)
-    for k in range(1, 9):
-        x = DR - 220 + k * 60
-        edge(p, [d(x, FL, 1), d(x, FL, S0)], w=.6, op=.25, close=False)
-    for s_ in (.8, .62, .48, .37, .28, .21):
-        edge(p, [d(DR - 300, FL, s_), d(JR, FL, s_)], w=.6, op=.25, close=False)
-    for s_ in (.9, .74, .6, .48, .38, .3, .23):                                     # αρμοί στον δεξή τοίχο
-        edge(p, [d(JR, DT, s_), d(JR, FL, s_)], w=.5, op=.2, close=False)
-    # στον δεξή τοίχο: μικρός παγκόσμιος χάρτης, σε προοπτική
-    def w(u, y):                                       # σημείο του δεξή τοίχου: u = βάθος, y = ύψος στο επίπεδο της πόρτας
-        return d(JR, y, u)
-    su0, su1, hy0, hy1 = .80, .56, 250, 345
-    def m(lon, lat):
-        u = su1 + (su0 - su1) * (lon + 180) / 360          # η δύση προς το βάθος, όπως τον βλέπει όποιος στέκεται μπροστά του
-        return w(u, hy0 + (hy1 - hy0) * (84 - lat) / 144)
-    frame = [m(-180, 84), m(180, 84), m(180, -60), m(-180, -60)]
-    fill(p, frame)
-    edge(p, frame, w=1.1, op=.65)
-    for lat in (60, 30, 0, -30):
-        edge(p, [m(-180, lat), m(180, lat)], w=.5, op=.25, close=False)
-    for lon in range(-120, 180, 60):
-        edge(p, [m(lon, 84), m(lon, -60)], w=.5, op=.25, close=False)
-    for land in LANDS:
-        pts = [m(*q) for q in land]
-        p.out.append(f'<path d="{straight(pts)}" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width=".8" stroke-opacity=".7" stroke-linejoin="round"/>')
-    # πιο βαθιά στον ίδιο τοίχο: τοξωτό παράθυρο με τον κάνναβο του χάρτη, και έξω η Αγία Σοφία
-    wu0, wu1, wy0, wy1 = .48, .36, 262, 400
-    def q(fx, fy):                                     # fx, fy στο [0,1] μέσα στο παράθυρο
-        return w(wu1 + (wu0 - wu1) * fx, wy0 + (wy1 - wy0) * fy)
-    arc = [q(.5 + .5 * math.cos(t), .28 - .28 * math.sin(t)) for t in [math.pi - k * math.pi / 12 for k in range(13)]]
-    win = [q(0, 1)] + arc + [q(1, 1)]
+HALF = ([(-29, 0), (-29, -24), (-25, -24), (-25, -14)]
+        + [(-19 + 6 * math.cos(t), -14 - 6 * math.sin(t)) for t in [math.pi - k * math.pi / 2 / 4 for k in range(5)]]   # κόγχη
+        + [(-9 + 10 * math.cos(t), -20 - 9 * math.sin(t)) for t in [math.pi - k * math.pi / 2 / 5 for k in range(1, 6)]]  # ημιθόλιο
+        + [(-12, -31)]
+        + [(12 * math.cos(t), -31 - 10 * math.sin(t)) for t in [math.pi - k * math.pi / 2 / 6 for k in range(7)]])       # μισός τρούλος
+SOFIA = HALF + [(-x, y) for x, y in reversed(HALF)]
+
+
+def window(p):
+    """Τοξωτό παράθυρο στον τοίχο, με τζάμια σε κάνναβο· έξω η Αγία Σοφία."""
+    cx, w2, y0, y1 = 790, 84, 196, 420
+    arc = p.arc(cx, y0 + w2, w2, w2, math.pi, 2 * math.pi, 18)
+    win = [(cx - w2, y1)] + arc + [(cx + w2, y1)]
     p.out.append(f'<defs><clipPath id="sk-exesti-win"><path d="{straight(win)}"/></clipPath></defs><g clip-path="url(#sk-exesti-win)">')
-    fill(p, [q(0, 0), q(1, 0), q(1, 1), q(0, 1)])
-    for fx in (1 / 3, 2 / 3):
-        edge(p, [q(fx, 0), q(fx, 1)], w=.5, op=.25, close=False)
-    for fy in (.25, .5, .75):
-        edge(p, [q(0, fy), q(1, fy)], w=.5, op=.25, close=False)
-    half = ([(-29, 0), (-29, -24), (-25, -24), (-25, -14)]
-            + [(-19 + 6 * math.cos(t), -14 - 6 * math.sin(t)) for t in [math.pi - k * math.pi / 2 / 4 for k in range(5)]]
-            + [(-9 + 10 * math.cos(t), -20 - 9 * math.sin(t)) for t in [math.pi - k * math.pi / 2 / 5 for k in range(1, 6)]]
-            + [(-12, -31)]
-            + [(12 * math.cos(t), -31 - 10 * math.sin(t)) for t in [math.pi - k * math.pi / 2 / 6 for k in range(7)]])
-    sil = half + [(-x, y) for x, y in reversed(half)]
-    def hs(x, y):                                      # ο ναός: 60 × 50 μονάδες μέσα στο παράθυρο
-        return q(.5 + x / 64, .96 + y / 60)
-    p.out.append(f'<path d="{straight([hs(*c) for c in sil])}" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width=".8" stroke-opacity=".7" stroke-linejoin="round"/>')
-    edge(p, [hs(0, -41), hs(0, -49)], w=.9, op=.75, close=False)
-    edge(p, [hs(-3, -46), hs(3, -46)], w=.9, op=.75, close=False)
+    fill(p, [(cx - w2, y0), (cx + w2, y0), (cx + w2, y1), (cx - w2, y1)])
+    hb, sc = y1 - 14, 2.6                                                          # ο ναός
+    def hs(x, y):
+        return cx + x * sc, hb + y * sc
+    p.out.append(f'<path d="{straight([hs(*c) for c in SOFIA])}" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.2" stroke-opacity=".8" stroke-linejoin="round"/>')
+    for k in range(-10, 11, 4):                                                     # παράθυρα στη βάση του τρούλου
+        edge(p, [hs(k, -31), hs(k, -34)], w=.9, op=.6, close=False)
+    for k in range(-21, 22, 6):                                                     # παράθυρα στη βάση του ναού
+        edge(p, [hs(k, -3), hs(k, -9)], w=.8, op=.5, close=False)
+    edge(p, [hs(0, -41), hs(0, -50)], w=1.3, op=.8, close=False)
+    edge(p, [hs(-3.4, -46.5), hs(3.4, -46.5)], w=1.3, op=.8, close=False)
+    for x in range(int(cx - w2) + 28, int(cx + w2), 28):                            # κάνναβος: τα τζάμια
+        edge(p, [(x, y0), (x, y1)], w=.6, op=.28, close=False)
+    for y in range(y1 - 28, y0, -28):
+        edge(p, [(cx - w2, y), (cx + w2, y)], w=.6, op=.28, close=False)
     p.out.append('</g>')
-    edge(p, win, w=1.1, op=.7)
-    # γραφείο στο δάπεδο, στη μέση της αίθουσας: συρτάρια, χειρόγραφο με βούλα, μελανοδοχείο με φτερό
-    sd = .62
-    ox, oy = d(DR + 70, FL, sd)
-    W_, H_ = 150 * sd, 34 * sd
-    tx0, tx1, ty = ox, ox + W_, oy - H_
-    fill(p, [(tx0, ty), (tx1, ty), (tx1, oy), (tx0, oy)])
-    edge(p, [(tx0 - 2, ty), (tx1 + 2, ty), (tx1 + 2, ty + 3), (tx0 - 2, ty + 3)], w=1.1, op=.75)
-    for lx_ in (tx0 + 1, tx1 - 1):
-        edge(p, [(lx_, ty + 3), (lx_, oy)], w=1.2, op=.7, close=False)
-    for (a0, a1) in ((tx0 + 4, (tx0 + tx1) / 2 - 2), ((tx0 + tx1) / 2 + 2, tx1 - 4)):
-        edge(p, [(a0, ty + 6), (a1, ty + 6), (a1, ty + 14), (a0, ty + 14)], w=.8, op=.6)
-        p.dot((a0 + a1) / 2, ty + 10, r=1.1, op=.75)
-    cx0 = tx0 + 28
-    pages = [(cx0, ty - 1), (cx0 + 2, ty - 8), (cx0 + 20, ty - 6), (cx0 + 38, ty - 9), (cx0 + 40, ty - 1)]
-    p.out.append(f'<path d="{p.smooth(pages)} Z" style="fill:{BG}" stroke="currentColor" stroke-width="1" opacity=".85"/>')
-    edge(p, [(cx0 + 20, ty - 6), (cx0 + 20, ty - 1)], w=.7, op=.6, close=False)
-    for k in range(3):
-        edge(p, [(cx0 + 4, ty - 6 + k * 1.7), (cx0 + 17, ty - 5.5 + k * 1.7)], w=.5, op=.6, close=False)
-        edge(p, [(cx0 + 23, ty - 5.5 + k * 1.7), (cx0 + 36, ty - 6.5 + k * 1.7)], w=.5, op=.6, close=False)
-    p.line([(cx0 + 37, ty - 1), (cx0 + 40, ty + 7), (cx0 + 38, ty + 13)], w=1.3, col=OCHRE, a=.05)
-    p.dot(cx0 + 38, ty + 16.5, r=4.2, col=OCHRE)
-    edge(p, [(tx0 + 6, ty - 1), (tx0 + 6, ty - 8), (tx0 + 16, ty - 8), (tx0 + 16, ty - 1)], w=.9, op=.8, close=False)
-    p.line([(tx0 + 12, ty - 8), (tx0 + 18, ty - 22), (tx0 + 23, ty - 27)], w=1, op=.8, a=.05)
-    p.line([(tx1 - 24, ty - 2), (tx1 - 8, ty - 6)], w=2.6, col=OCHRE, a=.05)
-    p.out.append('</g>')
-    # το δεξί φύλλο, ανοιχτό προς τα μέσα, κολλημένο στον δεξή τοίχο της αίθουσας
-    sl = .84
-    rleaf = [(JR, DT), (d(JR, DT, sl)[0] - 4, d(JR, DT, sl)[1]), (d(JR, FL, sl)[0] - 4, d(JR, FL, sl)[1]), (JR, FL)]
-    fill(p, rleaf)
-    edge(p, rleaf, w=1.5, op=.6)
-    # το αριστερό φύλλο, κλειστό
-    leaf = [(DL, FL), (DL, DT), (DR, DT), (DR, FL)]
-    fill(p, leaf)
-    edge(p, leaf, w=1.6, op=.6)
-    edge(p, [(DL + 16, FL - 40), (DL + 16, DT + 18), (DR - 16, DT + 18), (DR - 16, FL - 40)], w=1, op=.3)
+    edge(p, win, w=2, op=.75)
+    edge(p, [(cx - w2 - 10, y1 + 2), (cx + w2 + 10, y1 + 2), (cx + w2 + 10, y1 + 10), (cx - w2 - 10, y1 + 10)], w=1.6, op=.7)   # περβάζι
 
 
-def lock(p):
-    """Η κλειδαριά, εκεί όπου πέφτει η σκιά του κλειδιού, και το πόμολο από κάτω της."""
-    sx, sy0 = proj(KX, 350)
-    _, sy1 = proj(KX, 374)
-    x0, x1 = sx - 13, sx + 30
-    p.out.append(f'<rect x="{x0:.1f}" y="{sy0 - 10:.1f}" width="{x1 - x0:.1f}" height="{sy1 - sy0 + 22:.1f}" rx="7" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/>')
-    for yy in (sy0 - 4, sy1 + 6):
-        p.dot(sx + 9, yy, r=1.6, op=.6)
-    hy = sy1 + 116
-    p.ring(sx + 9, hy, 7, w=1.6, op=.6, n=14)
-    p.line([(sx + 9, hy), (sx - 26, hy + 2)], w=4, op=.6, a=.2)
+def desk(p):
+    """Γραφείο με ανοιχτό χειρόγραφο και βούλα από βουλοκέρι, μελανοδοχείο με φτερό, και μια άδεια καρέκλα."""
+    tx0, tx1, ty = 880, 1110, 508
+    # η καρέκλα, τραβηγμένη λίγο πίσω, άδεια (πίσω από το γραφείο, προς τα αριστερά)
+    c0, cs = 806, 548
+    p.line([(c0, FL - 2), (c0 + 2, cs)], w=2.2, a=.2)
+    p.line([(c0 + 46, FL - 2), (c0 + 44, cs)], w=2.2, a=.2)
+    p.line([(c0 - 4, cs), (c0 + 52, cs)], w=2.6, a=.2)                                   # κάθισμα
+    p.line([(c0, cs), (c0 - 6, cs - 70)], w=2.4, a=.2)                                   # πλάτη
+    p.line([(c0 - 6, cs - 70), (c0 + 12, cs - 72)], w=2.2, a=.1)
+    for k in (1, 2):
+        p.line([(c0 - 1 - k * 2, cs - 22 * k), (c0 + 10 - k * 1, cs - 22 * k - 1)], w=1.4, op=.8, a=.1)
+    # το γραφείο
+    fill(p, [(tx0, ty), (tx1, ty), (tx1, FL), (tx0, FL)])
+    p.line([(tx0 - 8, ty), (tx1 + 8, ty)], w=2.6, a=.3)
+    p.line([(tx0 - 8, ty + 8), (tx1 + 8, ty + 8)], w=1.6, op=.8, a=.3)
+    for lx in (tx0, tx1):
+        p.line([(lx, ty + 8), (lx, FL - 2)], w=2.4, a=.3)
+    mid = (tx0 + tx1) / 2
+    for (a0, a1) in ((tx0 + 10, mid - 6), (mid + 6, tx1 - 10)):                       # συρτάρια
+        edge(p, [(a0, ty + 16), (a1, ty + 16), (a1, ty + 44), (a0, ty + 44)], w=1.4, op=.8)
+        p.dot((a0 + a1) / 2, ty + 30, r=2.6, op=.85)
+    # το χειρόγραφο, ανοιχτό, με γραμμές γραφής
+    m0 = tx0 + 70
+    pages = [(m0, ty - 2), (m0 + 4, ty - 16), (m0 + 44, ty - 12), (m0 + 84, ty - 17), (m0 + 88, ty - 2)]
+    p.out.append(f'<path d="{p.smooth(pages)} Z" style="fill:{BG}" stroke="currentColor" stroke-width="1.8"/>')
+    p.line([(m0 + 44, ty - 12), (m0 + 44, ty - 2)], w=1.2, op=.8, a=.1)
+    for k in range(4):
+        p.line([(m0 + 8, ty - 12.5 + k * 2.6), (m0 + 38, ty - 11.5 + k * 2.6)], w=.8, op=.7, a=.2)
+        p.line([(m0 + 50, ty - 11.5 + k * 2.6), (m0 + 80, ty - 13.5 + k * 2.6)], w=.8, op=.7, a=.2)
+    # η βούλα από βουλοκέρι, κρεμασμένη από κορδέλα στην άκρη του γραφείου
+    p.line([(m0 + 82, ty - 3), (m0 + 88, ty + 14), (m0 + 84, ty + 30)], w=2.2, col=OCHRE, a=.1)
+    p.dot(m0 + 85, ty + 38, r=9, col=OCHRE)
+    p.ring(m0 + 85, ty + 38, 4.5, w=1, n=12)
+    # μελανοδοχείο, και μέσα του το φτερό της υπογραφής, μεγάλο και φανερό
+    ix = tx0 + 26
+    p.line([(ix - 9, ty - 1), (ix - 7, ty - 14), (ix + 7, ty - 14), (ix + 9, ty - 1)], w=2, closed=True, a=.1)
+    p.line([(ix - 4, ty - 14), (ix - 4, ty - 17), (ix + 4, ty - 17), (ix + 4, ty - 14)], w=1.6, a=.05)
+    quill = [(ix, ty - 15), (ix + 10, ty - 40), (ix + 24, ty - 66), (ix + 40, ty - 86)]
+    vane = ([(ix + 9, ty - 38), (ix + 22, ty - 58), (ix + 38, ty - 80), (ix + 44, ty - 92), (ix + 40, ty - 86)]
+            + [(ix + 30, ty - 80), (ix + 18, ty - 62), (ix + 10, ty - 42)])
+    p.out.append(f'<path d="{p.smooth(vane, True)}" style="fill:{BG}" stroke="currentColor" stroke-width="1.6"/>')
+    p.line(quill, w=1.8, a=.1)
+    for k in range(5):                                                               # οι ίνες του φτερού
+        t = .25 + k * .14
+        x0 = ix + 10 + 30 * t; y0 = ty - 40 - 46 * t
+        p.line([(x0, y0), (x0 + 9, y0 + 2)], w=.9, op=.7, a=.05)
+        p.line([(x0, y0), (x0 - 6, y0 - 4)], w=.9, op=.7, a=.05)
+    # ραβδί βουλοκεριού
+    p.line([(tx1 - 52, ty - 3), (tx1 - 18, ty - 9)], w=5, col=OCHRE, a=.1)
 
 
 def lamp(p):
@@ -281,9 +244,9 @@ def svg():
     p.line(p.seg(40, FL - 40, 1160, FL - 40, 18), w=1.4, op=.4, a=.4)
     for x in (16, 1180):
         p.line(p.seg(x, 100, x, FL, 8), w=1.4, op=.35, a=.4)
-    door(p)
+    window(p)
     silhouette(p)
-    lock(p)
+    desk(p)
     p.line(p.seg(30, FL, 1170, FL, 24), w=2.2, op=.85)
     lamp(p)
     man(p)
