@@ -123,6 +123,18 @@ def door(p):
     win = [(wx0, wy1), (wx0, wy0 + 30)] + p.arc(vx, wy0 + 30, 30, 30, math.pi, 2 * math.pi, 12)[1:] + [(wx1, wy1)]
     p.out.append(f'<defs><clipPath id="sk-exesti-win"><path d="{straight(win)}"/></clipPath></defs>')
     p.out.append('<g clip-path="url(#sk-exesti-win)">')
+    # ο ουρανός πίσω από τον ναό: ίδιο φόντο και ίδιος κάνναβος με τον χάρτη
+    fill(p, [(wx0, wy0), (wx1, wy0), (wx1, wy1), (wx0, wy1)])
+    cw, ch = mw / 6, mh * 30 / 144
+    k = 0
+    while mx0 + k * cw <= wx1:
+        x = mx0 + k * cw
+        if x >= wx0: edge(p, [(x, wy0), (x, wy1)], w=.5, op=.25, close=False)
+        k += 1
+    y = my0 + mh
+    while y <= wy1:
+        if y >= wy0: edge(p, [(wx0, y), (wx1, y)], w=.5, op=.25, close=False)
+        y += ch
     hb = wy1 - 4                                                                     # η βάση του ναού
     def h(pts):
         return [(vx + x, hb + y) for x, y in pts]
@@ -132,7 +144,7 @@ def door(p):
             + [(-12, -31)]
             + [(12 * math.cos(t), -31 - 10 * math.sin(t)) for t in [math.pi - k * math.pi / 2 / 6 for k in range(7)]])       # μισός τρούλος
     sil = half + [(-x, y) for x, y in reversed(half)]
-    p.out.append(f'<path d="{straight(h(sil))}" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1" stroke-opacity=".75" stroke-linejoin="round"/>')
+    p.out.append(f'<path d="{straight(h(sil))}" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width=".9" stroke-opacity=".7" stroke-linejoin="round"/>')
     for k in range(-10, 11, 4):                                                     # τα παράθυρα στη βάση του τρούλου
         edge(p, h([(k, -31), (k, -34)]), w=.6, op=.6, close=False)
     edge(p, h([(0, -41), (0, -48)]), w=1, op=.75, close=False)
@@ -141,10 +153,6 @@ def door(p):
         edge(p, h([(k, -3), (k, -9)]), w=.6, op=.5, close=False)
     p.out.append('</g>')
     edge(p, win, w=1.2, op=.7)
-    for gx_ in (vx,):                                               # κάσα σε κάνναβο
-        edge(p, [(gx_, wy0 + (2 if gx_ == vx else 6)), (gx_, wy1)], w=.6, op=.35, close=False)
-    for gy_ in (wy0 + 30,):
-        edge(p, [(wx0, gy_), (wx1, gy_)], w=.6, op=.35, close=False)
     # μπροστά στον πίσω τοίχο: γραφείο με συρτάρια, χειρόγραφο ανοιχτό με βούλα από βουλοκέρι, μελανοδοχείο με φτερό
     ty, tx0, tx1 = bb - 24, blv + 6, br - 6
     fill(p, [(tx0, ty), (tx1, ty), (tx1, ty + 22), (tx0, ty + 22)])
